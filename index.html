@@ -882,6 +882,20 @@ body,body *{
 .input-panel .load-field-pair>.field>.unit input{width:100%;min-width:0;height:39px;min-height:39px;text-align:center}
 .input-panel .load-field-pair>.field>.unit span{min-width:28px;text-align:center}
 @media(max-width:390px){.input-panel .load-field-pair{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Hide number input spinner controls in all browsers */
+input[type="number"]{
+  -moz-appearance:textfield!important;
+  appearance:textfield!important;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  margin:0!important;
+  display:none!important;
+}
+
 </style>
 </head>
 <body><main class="wrap">
