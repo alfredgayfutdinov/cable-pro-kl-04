@@ -1198,7 +1198,6 @@ async function exportWordReport(){
   if(wordFocus){wordChecks.push(['По длительно допустимому току',reportNumber(wordFocus.iPerCable)+' А '+(wordFocus.amp?'≤':' > ')+reportNumber(wordFocus.izOne)+' А',wordFocus.amp===true]);wordChecks.push(['По допустимому падению напряжения',reportNumber(wordFocus.du,3)+' % ≤ '+reportNumber(st.limit,2)+' %',wordFocus.volt===true]);if(st.hasIkz)wordChecks.push(['По термической стойкости при КЗ',reportNumber(st.smin)+' мм² ≤ '+wordFocus.s+' мм²',wordFocus.kzOk===true]);}
   children.push(makeTable(['Проверка','Сравнение','Статус'],wordChecks.map(function(x){return [x[0],x[1],x[2]?'Выполнено':'Не выполнено'];}),[3200,4800,2000]));
   children.push(heading('8. Итоговое техническое заключение'));
-  const wordBreaker=String(st.breakerText||'').match(/(\\d+)\\s*А/);
   children.push(para(st.recommendedSection!==null?'Рекомендуется кабель '+st.brandName+' '+(st.parallel>1?st.parallel+'×':'')+'4×'+st.recommendedSection+' мм².':'Рекомендуемое сечение не определено по результатам выполненных проверок.'));
   children.push(para(wordBreaker?'Для данной линии рекомендуется аппарат защиты '+wordBreaker[1]+' А.':'Номинал аппарата защиты не определён.'));
   if(!st.hasIkz)children.push(para('Проверка термической стойкости при КЗ: данные отсутствуют.'));
