@@ -1066,7 +1066,7 @@ function reportFormulaHtml(st){
  function block(n,title,formula,defs,sub,result,source,comparison,passed){
   html+='<div class="calc-block"><h3>'+n+'. '+reportEscape(title)+'</h3><div class="formula"><b>Общая формула:</b> '+reportEscape(formula)+'<br><b>Обозначения:</b> '+reportEscape(defs)+'<br><b>Подстановка:</b> '+reportEscape(sub)+'<br><b>Результат:</b> '+reportEscape(result)+(comparison?'<br><b>Сравнение:</b> <span class="'+(passed?'check-pass':'check-fail')+'">'+reportEscape(comparison)+'</span>':'')+(source?'<br><b>Основание:</b> '+reportEscape(source):'')+'</div></div>';
  }
- block('5.1','Определение расчётного тока',currentFormula,'P — активная мощность, кВт; U — напряжение, В; cos φ — коэффициент мощности; Iзад — заданный ток.',currentSub,'Iр = '+reportNumber(st.current)+' А','Расчётная зависимость, реализованная в калькуляторе.');
+ block('5.1','Определение расчётного тока',currentFormula,'P — активная мощность, кВт; U — напряжение, В; cos φ — коэффициент мощности; Iзад — заданный ток.',currentSub,'Iр = '+reportNumber(st.current)+' А','Расчётная зависимость, реализованная в калькуляторе.',focus?reportNumber(focus.iPerCable)+' А '+(focus.amp?'≤':' > ') +reportNumber(focus.izOne)+' А':'',focus?focus.amp===true:null);
  block('5.2','Определение sin φ','sin φ = √(1 − cos² φ)','cos φ — коэффициент мощности.','sin φ = √(1 − '+st.cos+'²)','sin φ = '+reportNumber(st.sin,4),'Используется в расчёте падения напряжения.');
  if(focus){
   block('5.3','Длительно допустимый ток кабеля','Iдоп = Iтабл × K₄ × Kгр × Kтр','Iтабл — табличный ток; K₄ — коэффициент числа нагруженных жил; Kгр — коэффициент группировки; Kтр — коэффициент участка в трубе.','Iраб = '+reportNumber(focus.iPerCable)+' А; Iдоп = '+reportNumber(focus.izOne)+' А на кабель.','Iдоп = '+reportNumber(focus.izOne)+' А на кабель; число параллельных кабелей = '+st.parallel+'.',st.ampSourceName,reportNumber(focus.iPerCable)+' А '+(focus.amp?'≤':' > ') +reportNumber(focus.izOne)+' А',focus.amp===true);
@@ -1173,7 +1173,7 @@ async function exportWordReport(){
   const root=st.onePhase?'':'√3 × ';
   const cf=st.loadMode==='P'?'Iр = P / ('+root+'U × cos φ)':'Iр = Iзад';
   const cs=st.loadMode==='P'?'Iр = '+(st.loadValue*1000).toFixed(2)+' / ('+(st.onePhase?'':'1,732 × ')+st.voltage+' × '+st.cos+')':'Iр = '+st.loadValue+' А';
-  formulaBlock('5.1. Определение расчётного тока',cf,'P — активная мощность, кВт; U — напряжение, В; cos φ — коэффициент мощности.',cs,'Iр = '+reportNumber(st.current)+' А','Расчётная зависимость, реализованная в калькуляторе.');
+  formulaBlock('5.1. Определение расчётного тока',cf,'P — активная мощность, кВт; U — напряжение, В; cos φ — коэффициент мощности.',cs,'Iр = '+reportNumber(st.current)+' А','Расчётная зависимость, реализованная в калькуляторе.',focus?reportNumber(focus.iPerCable)+' А '+(focus.amp?'≤':' > ')+reportNumber(focus.izOne)+' А':'',focus?focus.amp===true:null);
   formulaBlock('5.2. Определение sin φ','sin φ = √(1 − cos² φ)','cos φ — коэффициент мощности.','sin φ = √(1 − '+st.cos+'²)','sin φ = '+reportNumber(st.sin,4),'Используется в расчёте падения напряжения.');
   const focus=st.rows.find(function(x){return x.s===st.recommendedSection;});
   if(focus){
@@ -1192,7 +1192,8 @@ async function exportWordReport(){
   children.push(para('Показаны два ближайших меньших сечения, рекомендуемое сечение и одно следующее большее сечение.'));
   const headers=['Сечение','Iраб. на кабель, А','Iдоп. на кабель, А','Загрузка, %','ΔU, %','Проверка КЗ','Iкз кабеля, 1 с','Pmax, кВт','Аппарат защиты','Итог'];
   const rows=wordRows.map(function(x){const label=x.amp===false?'Превышение по току':x.ampUnknown?'Нет токовых данных':x.groupPending?'Kгр не задан':!x.volt?'Превышение ΔU':x.kzOk===false?'Не проходит по КЗ':x.pass?'Все проверки пройдены':'Требуется проверка';const row=[(st.parallel>1?st.parallel+'×':'')+'4×'+x.s+' мм²',reportNumber(x.iPerCable),reportNumber(x.izOne),x.load===null?'—':reportNumber(x.load,1),reportNumber(x.du,3),st.hasIkz?(x.kzOk?'Проходит':'Не проходит'):'Данные отсутствуют',x.ikz1s===null?'—':reportNumber(x.ikz1s)+' кА',x.pMax===null?'—':reportNumber(x.pMax,1),'Аппарат защиты',label];if(x.s===st.recommendedSection)row._recommended=true;return row;});
-  children.push(makeTable(headers,rows,[1250,1150,1150,850,700,1050,950,800,1100,1500]));
+  children.push(new D.Paragraph({children:[new D.PageBreak()]}));
+  children.push(makeTable(headers,rows,[850,900,900,650,550,800,700,600,800,1100]));
   children.push(heading('7. Контрольные проверки'));
   const wordChecks=[];
   if(wordFocus){wordChecks.push(['По длительно допустимому току',reportNumber(wordFocus.iPerCable)+' А '+(wordFocus.amp?'≤':' > ')+reportNumber(wordFocus.izOne)+' А',wordFocus.amp===true]);wordChecks.push(['По допустимому падению напряжения',reportNumber(wordFocus.du,3)+' % ≤ '+reportNumber(st.limit,2)+' %',wordFocus.volt===true]);if(st.hasIkz)wordChecks.push(['По термической стойкости при КЗ',reportNumber(st.smin)+' мм² ≤ '+wordFocus.s+' мм²',wordFocus.kzOk===true]);}
