@@ -320,13 +320,6 @@ tr.blocked{opacity:.62}
 .input-panel .field>select{
  grid-column:2;grid-row:1 / span 2;
 }
-.input-panel .field .hint-trigger{
- flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
- width:17px;height:17px;margin:0;padding:0;
- border:1px solid #75613d;border-radius:50%;
- background:#302a20;color:#e3c47c;font:700 11px/1 Inter,Arial,sans-serif;
- cursor:pointer;vertical-align:middle
-}
 .input-panel .field .hint-popover{
  display:none;position:absolute;z-index:30;
  left:12px;right:12px;top:calc(100% - 2px);
@@ -336,9 +329,6 @@ tr.blocked{opacity:.62}
  font-size:11px;line-height:1.45;white-space:normal;
 }
 .input-panel .field.hint-open .hint-popover{display:block}
-.input-panel .field .hint-trigger:focus-visible{
- outline:2px solid #e0b75f;outline-offset:2px
-}
 .input-panel .field.full>.status,
 .input-panel .field.full>.fields{grid-column:1/-1;grid-row:auto}
 .input-panel .field.full>.fields>.field{width:100%}
@@ -490,9 +480,6 @@ tr.blocked{opacity:.62}
 .input-panel .field.full>.fields{
  width:100%!important;min-width:0!important;
 }
-.input-panel .field .hint-trigger{margin-left:2px!important}
-
-
 /* v30 — KPI units and status suffixes match the numeric value size */
 .electrical-panel .stat-value{align-items:baseline;gap:7px}
 .electrical-panel .stat-value>span{
@@ -1364,38 +1351,7 @@ $('exportPdf').onclick=exportPdfReport;
 
 $('calc').onclick=calculate;document.querySelectorAll('input,select').forEach(el=>el.addEventListener('change',()=>{if($('rows').children.length>1)calculate()}));renderSourceCompare();calculate();
 </script>
-<script>
-document.addEventListener('DOMContentLoaded',()=>{
- document.querySelectorAll('.input-panel .field').forEach(field=>{
-  const hint=Array.from(field.children).find(el=>el.classList && el.classList.contains('hint'));
-  const label=Array.from(field.children).find(el=>el.tagName==='LABEL');
-  if(!hint||!label)return;
-  const tip=document.createElement('div');
-  tip.className='hint-popover';
-  tip.textContent=hint.textContent.trim();
-  if(hint.id)tip.id=hint.id+'-popover';
-  const trigger=document.createElement('button');
-  trigger.type='button';
-  trigger.className='hint-trigger';
-  trigger.textContent='i';
-  trigger.setAttribute('aria-label','Показать пояснение');
-  trigger.setAttribute('aria-expanded','false');
-  if(tip.id)trigger.setAttribute('aria-controls',tip.id);
-  label.appendChild(trigger);
-  field.appendChild(tip);
-  trigger.addEventListener('click',()=>{
-   const open=field.classList.toggle('hint-open');
-   trigger.setAttribute('aria-expanded',String(open));
-  });
-  document.addEventListener('click',event=>{
-   if(!field.contains(event.target)){
-    field.classList.remove('hint-open');
-    trigger.setAttribute('aria-expanded','false');
-   }
-  });
- });
-});
-</script>
+
 
 <script>
 /* Передача вертикальной прокрутки из KL04 iframe во внешний контейнер приложения */
