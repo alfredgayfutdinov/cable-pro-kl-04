@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>КабельПро PRO — Расчёт КЛ 0,4 кВ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#100e18;--panel:#1a1725;--panel2:#211d30;--line:#39314f;--violet:#a78bfa;--cyan:#67e8f9;--text:#f2effa;--muted:#a9a2bb;--green:#86efac;--amber:#fcd34d;--red:#fda4af}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#28203e 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif}.wrap{max-width:1180px;margin:auto;padding:26px 18px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800}.title{font-size:clamp(23px,4vw,34px);font-weight:850;margin:4px 0}.sub{color:var(--muted);max-width:760px}.tag{border:1px solid #6d5b9d;color:#d9ccff;background:#312746;padding:7px 11px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap}.grid{display:grid;grid-template-columns:minmax(290px,390px) 1fr;gap:16px;align-items:start}.panel{background:linear-gradient(145deg,#211d2d,#171521);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 12px 32px #0003}.panel h2{font-size:14px;margin:0 0 14px;letter-spacing:.04em}.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px 12px;align-items:stretch}.field{min-width:0;display:flex;flex-direction:column;align-self:stretch}.field.full{grid-column:1/-1}label{display:flex;align-items:flex-end;min-height:29px;line-height:1.25;color:var(--muted);font-size:11px;font-weight:700;margin-bottom:6px}input,select{box-sizing:border-box;min-width:0;width:100%;height:42px;border:1px solid #48405f;background:#100e18;color:var(--text);border-radius:9px;padding:10px;font:inherit}.unit{position:relative;flex:0 0 auto}.unit input{padding-right:44px}.unit span{position:absolute;right:10px;top:13px;color:var(--muted);font-size:11px}.field .hint{min-height:24px}input,select{width:100%;border:1px solid #48405f;background:#100e18;color:var(--text);border-radius:9px;padding:10px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--violet);box-shadow:0 0 0 2px #a78bfa22}.unit{position:relative}.unit input{padding-right:40px}.unit span{position:absolute;right:10px;top:10px;color:var(--muted);font-size:11px}.hint{color:var(--muted);font-size:11px;margin:7px 0 0}.section{margin-top:15px;padding-top:14px;border-top:1px solid #39314f}.btn{width:100%;margin-top:15px;border:0;border-radius:10px;background:linear-gradient(100deg,#7c5ac8,#6251a1);color:white;font-weight:800;padding:12px;cursor:pointer}.results{display:grid;gap:14px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:linear-gradient(145deg,#15121f,#100e18);border:1px solid #38304c;border-radius:14px;padding:14px 13px;min-width:0}.stat small{display:block;color:var(--muted);font-size:10px;line-height:1.35}.stat-value{display:flex;align-items:baseline;gap:8px;margin-top:3px;min-height:34px}.stat strong{display:inline-block;font-size:27px;line-height:1.15;margin:0;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.stat-value span{display:inline-block;color:#c4b5fd;font-size:17px;font-weight:750;line-height:1;white-space:nowrap}.stat-value strong:empty{display:none}.stat-value span#outSK{font-size:15px}.stat small+ .stat-value{margin-top:5px}.stat-value+small{margin-top:4px}.status{border:1px solid #6e5427;background:#302718;color:#f8d78a;border-radius:12px;padding:12px 14px;font-size:12px}.status.ok{border-color:#315e46;background:#172b21;color:#b8f5cb}.status.bad{border-color:#6e3341;background:#321a22;color:#ffc2cb}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:940px;font-size:12px}th,td{text-align:right;padding:10px 9px;border-bottom:1px solid #332c43;white-space:nowrap}th{color:var(--muted);font-size:10px;background:#15121f}th:first-child,td:first-child{text-align:left}
+.selection-table{table-layout:fixed;min-width:1120px;width:100%;font-variant-numeric:tabular-nums}
+.selection-table th,.selection-table td{text-align:center;vertical-align:middle;padding:11px 7px}
+.selection-table th{white-space:normal;line-height:1.25;height:48px;overflow-wrap:anywhere;letter-spacing:-.01em}
+.selection-table td{white-space:nowrap}
+.selection-table th:first-child,.selection-table td:first-child{text-align:left;padding-left:10px}
+.selection-table tbody tr:nth-child(even):not(.recommended){background:rgba(255,255,255,.018)}
+.selection-table tbody tr:hover:not(.recommended){background:rgba(167,139,250,.07)}
+.selection-table td:last-child{padding-left:5px;padding-right:5px}
+.selection-table td:last-child .pill{white-space:normal;line-height:1.2;max-width:100%;text-align:center}
+tr:last-child td{border-bottom:0}tr.recommended{background:#24352d}tr.recommended td{font-size:13px;font-weight:700}tr.recommended td:first-child{font-size:14px}tr.recommended td .pill{font-size:10px}tr.blocked{opacity:.6}.pill{display:inline-block;border-radius:99px;padding:3px 7px;font-size:10px;font-weight:800}.pass{background:#183a29;color:#a7f3c0}.fail{background:#47232c;color:#fecdd3}.pending{background:#45351b;color:#fde68a}.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{padding:10px;border-radius:10px;background:#100e18;border:1px solid #373047}.check b{display:block;font-size:12px}.check small{color:var(--muted);font-size:10px}.foot{color:var(--muted);font-size:10px;margin-top:12px}.mono{font-variant-numeric:tabular-nums;font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif}.hide{display:none!important}@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.wrap{padding:16px 10px 35px}.panel{padding:13px}.fields{gap:9px}.stats .stat strong{font-size:18px}.tag{font-size:9px}}
+@media(max-width:520px){.fields{grid-template-columns:1fr}.field.full{grid-column:1}.panel{padding:14px}.field .hint{min-height:0}}\n@media(max-width:700px){.stat{padding:11px}.stat strong{font-size:23px}.stat-value{gap:6px}.stat-value span{font-size:15px}}\n
+
+/* v20 — Инженерный минимализм: матовый графит и янтарный акцент */
+:root{
+ --bg:#17191c;--panel:#202327;--panel2:#252a2f;--line:#3a4046;
+ --violet:#d4a84f;--cyan:#d4a84f;--text:#e7e9eb;--muted:#9ba2a9;
+ --green:#8bc49b;--amber:#e2b65d;--red:#df8585;
+}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{
+ background:linear-gradient(180deg,#1c2024 0%,#17191c 42%,#151719 100%);
+ color:var(--text);font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+ letter-spacing:.005em;
+}
+.wrap{max-width:1540px;padding:20px 22px 42px}
+.top{
+ position:relative;align-items:center;margin:0 -22px 0;padding:14px 22px 16px;
+ border-bottom:1px solid #343a40;background:rgba(25,29,33,.94);
+}
+.eyebrow{color:#c4a15b;font-size:10px;letter-spacing:.16em}
+.title{font-size:clamp(23px,3vw,30px);font-weight:760;letter-spacing:-.025em}
+.sub{font-size:12px;max-width:800px}
+.tag{
+ border:1px solid #655333;color:#e5c27b;background:#302a20;
+ border-radius:6px;padding:6px 9px;font-size:10px;letter-spacing:.05em
+}
+.section-nav{
+ display:flex;gap:6px;align-items:center;overflow-x:auto;
+ margin:0 -22px 18px;padding:0 22px;border-bottom:1px solid #343a40;
+ background:#1b1f23;scrollbar-width:thin
+}
+.section-nav a{
+ display:inline-flex;align-items:center;min-height:42px;padding:0 13px;
+ color:#aab1b7;text-decoration:none;font-size:11px;font-weight:650;
+ white-space:nowrap;border-bottom:2px solid transparent;transition:.15s ease
+}
+.section-nav a:hover{color:#f0d49a;background:#ffffff06}
+.section-nav a.active{color:#e6c27b;border-bottom-color:#c99e4a}
+.grid{grid-template-columns:minmax(275px,310px) minmax(0,1fr);gap:14px}
+.panel{
+ background:#202428;border:1px solid #394047;border-radius:12px;
+ padding:15px;box-shadow:0 7px 18px #00000018
+}
+.panel h2{
+ font-size:12px;font-weight:760;letter-spacing:.055em;
+ color:#d9dde0;margin-bottom:13px
+}
+.fields{gap:11px 10px}
+label{color:#aab1b7;font-size:10px;font-weight:650}
+input,select{
+ height:38px;border:1px solid #454c53;background:#191d21;color:#e7e9eb;
+ border-radius:6px;padding:8px 10px;font-size:12px
+}
+input:focus,select:focus{border-color:#c99e4a;box-shadow:0 0 0 2px #c99e4a20}
+.unit span{color:#c2a15f;font-size:10px;font-weight:650}
+.hint,.foot{color:#969fa6}
+.section{border-top:1px solid #3a4046}
+.btn{
+ background:#c99e4a;color:#1c1b18;border:1px solid #d6b66f;
+ border-radius:6px;font-size:12px;letter-spacing:.015em
+}
+.btn:hover{background:#dbb35f}
+.results{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;align-items:start
+}
+.electrical-panel,.selection-panel,.checks-panel,.standards-panel{grid-column:1/-1}
+.stats{gap:9px}
+.stat{
+ background:#191d21;border:1px solid #3a4148;border-radius:9px;
+ padding:13px 12px
+}
+.stat small{font-size:10px;color:#a1a9b0}
+.stat strong,.mono,table{font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.stat strong{font-size:25px;font-weight:720;letter-spacing:-.04em;color:#f0f1f2}
+.stat-value span{color:#d4b36d;font-size:27px;font-weight:800;line-height:1.15;letter-spacing:-.025em}
+.status{
+ border:1px solid #76613a;background:#302a20;color:#e6c987;
+ border-radius:8px;padding:11px 12px
+}
+.status.ok{border-color:#42634b;background:#202c24;color:#a8d7b1}
+.status.bad{border-color:#744347;background:#302326;color:#e6a3a3}
+.tablewrap{border:1px solid #3a4148;border-radius:9px;background:#1a1e22}
+.selection-table{min-width:1080px}
+.selection-table th{
+ color:#b5bdc4;background:#242a2f;border-bottom:1px solid #454d54;
+ font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;font-size:10px;font-weight:700
+}
+.selection-table td{border-bottom:1px solid #30373d;color:#d9dde0}
+.selection-table tbody tr:nth-child(even):not(.recommended){background:#ffffff04}
+.selection-table tbody tr:hover:not(.recommended){background:#c99e4a0d}
+tr.recommended{background:#342f24;outline:1px solid #b58c43;outline-offset:-1px}
+tr.recommended td{color:#f2e5c8}
+tr.blocked{opacity:.62}
+.pill{border-radius:5px;padding:4px 7px;font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif}
+.pass{background:#24372a;color:#a8d7b1;border:1px solid #42634b}
+.fail{background:#3a2528;color:#e6a3a3;border:1px solid #744347}
+.pending{background:#3a3222;color:#e6c987;border:1px solid #76613a}
+.check{background:#191d21;border:1px solid #3a4148;border-radius:8px}
+.check b{color:#dce0e3}
+.pipe-panel,.reference-panel{min-width:0}
+.checks{gap:8px}
+@media(max-width:1050px){
+ .grid{grid-template-columns:1fr}
+ .results{grid-template-columns:1fr}
+ .electrical-panel,.selection-panel,.checks-panel,.standards-panel{grid-column:auto}
+}
+@media(max-width:700px){
+ .wrap{padding:12px 10px 28px}
+ .top{margin:0 -10px;padding:12px 10px}
+ .section-nav{margin:0 -10px 12px;padding:0 10px}
+ .panel{padding:12px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat strong{font-size:22px}.stat-value span{font-size:22px}
+}
+
+
+/* Live engineering reserve visualization */
+.electrical-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,1fr);gap:12px;align-items:stretch}
+.electrical-layout .stats{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.reserve-viz{background:#191d21;border:1px solid #3a4148;border-radius:9px;padding:13px 14px;display:flex;flex-direction:column;gap:11px;min-width:0}
+.reserve-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid #343b41}
+.reserve-head b{font-size:11px;color:#e0e3e5;letter-spacing:.025em}
+.reserve-head span{font-size:9px;color:#c9a65d;font-weight:750;letter-spacing:.06em;text-align:right}
+.reserve-head .reserve-warn{color:#e0a96a}
+.reserve-metric{display:flex;flex-direction:column;gap:5px}
+.reserve-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:#c0c6cb}
+.reserve-line strong{font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;font-size:16px;white-space:nowrap}
+.reserve-track{height:8px;border-radius:20px;background:#343a3f;overflow:hidden}
+.reserve-track i{height:100%;display:block;border-radius:20px;transition:width .25s ease}
+.reserve-track i.good{background:#83b992}.reserve-track i.warn{background:#d2a64e}.reserve-track i.fail{background:#cf7777}.reserve-track i.pending{background:#7d858b}
+.reserve-detail{display:flex;justify-content:space-between;gap:8px;color:#929ba2;font-size:9px;font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif}
+.reserve-metric small{font-size:10px}
+.reserve-kz{border-top:1px solid #343b41;padding-top:9px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:11px;color:#c0c6cb}
+.reserve-kz small{grid-column:1/-1;color:#929ba2;font-size:9px}
+.good{color:#8bc49b}.warn{color:#e2b65d}.fail{color:#df8585}.pending{color:#d3b36e}
+.reserve-empty{font-size:10px;line-height:1.5;color:#929ba2;padding:10px 0}
+@media(max-width:1050px){.electrical-layout{grid-template-columns:1fr}.electrical-layout .stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.electrical-layout .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.reserve-detail{flex-direction:column;gap:2px}}
+
+
+/* Cell-level validation colors; recommended row keeps its amber selection background */
+.selection-table td.cell-good{color:#8bc49b!important;font-weight:700}
+.selection-table td.cell-bad{color:#ff626b!important;font-weight:800;text-shadow:0 0 8px #ff454533}
+.selection-table td.cell-pending{color:#d5b66e!important}
+.selection-table tr.recommended td.cell-good{color:#9bd4a8!important}
+.selection-table tr.recommended td.cell-bad{color:#ff777e!important;text-shadow:0 0 8px #ff454544}
+.selection-table tr.recommended td.cell-pending{color:#e2c47e!important}
+
+
+/* v24 — полноширинный формат ввода как в модуле 10 кВ */
+.input-panel{padding:18px 18px 16px}
+.input-panel h2{margin-bottom:13px}
+.input-panel>.fields,
+.input-panel .section>.fields,
+.input-panel .field>.fields{
+ display:flex;flex-direction:column;gap:7px
+}
+.input-panel .field{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,34%);
+ grid-template-rows:auto auto;column-gap:18px;row-gap:2px;
+ align-items:center;width:100%;min-width:0;
+ padding:10px 12px;border:1px solid #394047;border-radius:9px;
+ background:#24292e
+}
+.input-panel .field>label{
+ grid-column:1;grid-row:1;margin:0;color:#e0e3e5;
+ font-size:12px;font-weight:720;line-height:1.35
+}
+.input-panel .field>.hint{
+ grid-column:1;grid-row:2;margin:2px 0 0;
+ max-width:760px;font-size:10px;line-height:1.35;color:#9da6ad
+}
+.input-panel .field>input,
+.input-panel .field>select,
+.input-panel .field>.unit{
+ grid-column:2;grid-row:1 / span 2;width:100%;min-width:0;
+ justify-self:stretch
+}
+.input-panel .field>input,
+.input-panel .field>select{height:39px}
+.input-panel .field>.unit{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px}
+.input-panel .field>.unit input{width:100%;min-width:0;height:39px;text-align:right;font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;font-size:13px;font-weight:700}
+.input-panel .field>.unit span{min-width:42px;color:#dfc27e;font-size:11px;font-weight:750;white-space:nowrap}
+.input-panel .field.full{grid-column:auto}
+.input-panel .field.full>.status{grid-column:1/-1;grid-row:auto;margin:0}
+.input-panel .field.full>.fields{grid-column:1/-1;grid-row:auto;width:100%;margin-top:9px!important;display:flex;flex-direction:column;gap:7px}
+.input-panel .field.full>.fields>.field{width:100%}
+.input-panel .section{margin-top:14px;padding-top:14px;border-top:1px solid #3a4046}
+.input-panel .section h2{margin-bottom:11px}
+.input-panel .section>.fields>.field.full>.fields{padding-top:2px}
+.input-panel .section>.fields>.field.full>.status{font-size:10px;line-height:1.5}
+.input-panel .btn{width:100%;min-height:43px;margin-top:14px;font-weight:750}
+.input-panel .foot{margin-top:9px;font-size:10px}
+@media(max-width:720px){
+ .input-panel{padding:12px}
+ .input-panel .field{grid-template-columns:minmax(0,1fr) minmax(135px,44%);column-gap:10px;padding:9px}
+ .input-panel .field>label{font-size:11px}
+ .input-panel .field>.hint{font-size:9px}
+ .input-panel .field>.unit span{min-width:30px;font-size:10px}
+}
+@media(max-width:440px){
+ .input-panel .field{grid-template-columns:minmax(0,1fr) minmax(120px,46%);column-gap:8px}
+ .input-panel .field>input,.input-panel .field>select,.input-panel .field>.unit input{font-size:11px}
+}
+
+
+/* v25 — исправление адаптивной сетки ввода: без сжатия подписей и наложений */
+.input-panel .fields{display:flex;flex-direction:column;gap:8px}
+.input-panel .field{
+ box-sizing:border-box;
+ grid-template-columns:minmax(0,1fr) minmax(150px,42%);
+ column-gap:14px;
+}
+.input-panel .field>label{
+ min-width:0;max-width:100%;
+ white-space:normal;overflow-wrap:normal;word-break:normal;
+ hyphens:auto;line-height:1.3;
+}
+.input-panel .field>.hint{
+ min-width:0;max-width:100%;
+ white-space:normal;overflow-wrap:break-word;word-break:normal;
+ line-height:1.4;
+}
+.input-panel .field.full{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(150px,42%);
+}
+.input-panel .field.full>label{grid-column:1;grid-row:1}
+.input-panel .field.full>.hint{grid-column:1;grid-row:2}
+.input-panel .field.full>select,
+.input-panel .field.full>input,
+.input-panel .field.full>.unit{grid-column:2;grid-row:1 / span 2}
+.input-panel .field.full>.status,
+.input-panel .field.full>.fields{grid-column:1/-1}
+.input-panel .field.full>.fields>.field{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,42%);
+}
+@media(max-width:720px){
+ .input-panel .field{
+  grid-template-columns:minmax(0,44%) minmax(0,1fr);
+  column-gap:10px;padding:10px 11px;
+ }
+ .input-panel .field.full{
+  grid-template-columns:minmax(0,1fr);
+  row-gap:7px;
+ }
+ .input-panel .field.full>label,
+ .input-panel .field.full>.hint,
+ .input-panel .field.full>select,
+ .input-panel .field.full>input,
+ .input-panel .field.full>.unit{
+  grid-column:1;grid-row:auto;
+ }
+ .input-panel .field.full>select,
+ .input-panel .field.full>input,
+ .input-panel .field.full>.unit{width:100%}
+ .input-panel .field.full>.hint{max-width:none}
+ .input-panel .field.full>.fields>.field{
+  grid-template-columns:minmax(0,44%) minmax(0,1fr);
+ }
+ .input-panel .field>label{font-size:11px}
+ .input-panel .field>.hint{font-size:9px}
+}
+@media(max-width:390px){
+ .input-panel .field{grid-template-columns:minmax(0,43%) minmax(0,1fr);column-gap:8px}
+ .input-panel .field.full{grid-template-columns:minmax(0,1fr)}
+ .input-panel .field>.unit{gap:6px}
+ .input-panel .field>.unit span{min-width:30px}
+}
+
+
+/* Rarely changed source selector lives in a collapsed advanced section */
+.rare-settings{margin-top:14px;border:1px solid #3a4046;border-radius:9px;background:#1b1f23;overflow:hidden}
+.rare-settings summary{list-style:none;cursor:pointer;padding:12px 14px;color:#c7a65e;font-size:11px;font-weight:750;display:flex;align-items:center;justify-content:space-between}
+.rare-settings summary::-webkit-details-marker{display:none}
+.rare-settings summary:after{content:"＋";font-size:15px;color:#d4b36d}
+.rare-settings[open] summary:after{content:"−"}
+.rare-settings[open] summary{border-bottom:1px solid #3a4046}
+.rare-source{margin:10px 12px 12px!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(150px,42%)!important}
+.rare-source>label{grid-column:1!important;grid-row:1!important}
+.rare-source>select{grid-column:2!important;grid-row:1 / span 2!important}
+.rare-source>.hint{grid-column:1!important;grid-row:2!important}
+@media(max-width:720px){
+ .rare-source{grid-template-columns:minmax(0,1fr)!important;row-gap:7px!important}
+ .rare-source>label,.rare-source>select,.rare-source>.hint{grid-column:1!important;grid-row:auto!important}
+}
+
+
+/* v27 — аккуратные названия полей и компактные контекстные подсказки */
+.input-panel .field{
+ position:relative;
+ grid-template-columns:minmax(0,1fr) minmax(180px,40%);
+ align-items:center;
+}
+.input-panel .field>label{
+ display:flex;align-items:flex-start;gap:7px;
+ grid-column:1;grid-row:1 / span 2;
+ width:100%;max-width:none;
+ font-size:12px;line-height:1.38;
+ overflow-wrap:break-word;word-break:normal;hyphens:auto;
+}
+.input-panel .field>.hint{
+ display:none!important;
+}
+.input-panel .field>.unit,
+.input-panel .field>input,
+.input-panel .field>select{
+ grid-column:2;grid-row:1 / span 2;
+}
+.input-panel .field .hint-trigger{
+ flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+ width:17px;height:17px;margin:0;padding:0;
+ border:1px solid #75613d;border-radius:50%;
+ background:#302a20;color:#e3c47c;font:700 11px/1 Inter,Arial,sans-serif;
+ cursor:pointer;vertical-align:middle
+}
+.input-panel .field .hint-popover{
+ display:none;position:absolute;z-index:30;
+ left:12px;right:12px;top:calc(100% - 2px);
+ padding:10px 12px;border:1px solid #8a7042;border-radius:8px;
+ background:#292820;color:#e8dfc9;
+ box-shadow:0 10px 24px #0009;
+ font-size:11px;line-height:1.45;white-space:normal;
+}
+.input-panel .field.hint-open .hint-popover{display:block}
+.input-panel .field .hint-trigger:focus-visible{
+ outline:2px solid #e0b75f;outline-offset:2px
+}
+.input-panel .field.full>.status,
+.input-panel .field.full>.fields{grid-column:1/-1;grid-row:auto}
+.input-panel .field.full>.fields>.field{width:100%}
+@media(max-width:720px){
+ .input-panel .field,
+ .input-panel .field.full{
+  grid-template-columns:minmax(0,1fr);
+  row-gap:7px;
+ }
+ .input-panel .field>label,
+ .input-panel .field.full>label{
+  grid-column:1;grid-row:1;
+  width:100%;font-size:12px;line-height:1.35;
+ }
+ .input-panel .field>input,
+ .input-panel .field>select,
+ .input-panel .field>.unit,
+ .input-panel .field.full>input,
+ .input-panel .field.full>select,
+ .input-panel .field.full>.unit{
+  grid-column:1;grid-row:2;
+  width:100%;justify-self:stretch;
+ }
+ .input-panel .field>.hint,
+ .input-panel .field.full>.hint{display:none!important}
+ .input-panel .field.full>.fields>.field{
+  grid-template-columns:minmax(0,1fr);
+ }
+ .input-panel .field.full>.fields>.field>label{grid-column:1;grid-row:1}
+ .input-panel .field.full>.fields>.field>input,
+ .input-panel .field.full>.fields>.field>select,
+ .input-panel .field.full>.fields>.field>.unit{grid-column:1;grid-row:2}
+ .input-panel .field .hint-popover{left:8px;right:8px}
+}
+
+
+/* v28 — component-width responsive layout; prevents label/control collisions in narrow side panels */
+.input-panel{container-type:inline-size;container-name:inputpanel}
+.input-panel .field,
+.input-panel .field.full{
+ box-sizing:border-box;min-width:0;width:100%;
+}
+.input-panel .field>label{
+ min-width:0;max-width:100%;width:100%;
+ white-space:normal;overflow-wrap:break-word;word-break:normal;
+}
+.input-panel .field>input,
+.input-panel .field>select,
+.input-panel .field>.unit{min-width:0;max-width:100%}
+.input-panel .field>.unit input{min-width:0;width:100%}
+.input-panel .field .hint-popover{
+ max-width:calc(100% - 24px);box-sizing:border-box;
+}
+@container inputpanel (max-width:560px){
+ .input-panel .field,
+ .input-panel .field.full,
+ .input-panel .field.full>.fields>.field{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;
+  row-gap:7px!important;
+  column-gap:0!important;
+  align-items:stretch!important;
+  width:100%!important;min-width:0!important;
+ }
+ .input-panel .field>label,
+ .input-panel .field.full>label,
+ .input-panel .field.full>.fields>.field>label{
+  grid-column:1!important;grid-row:1!important;
+  width:100%!important;max-width:100%!important;
+  display:flex!important;align-items:flex-start!important;
+  white-space:normal!important;overflow-wrap:break-word!important;
+  word-break:normal!important;hyphens:auto!important;
+  line-height:1.35!important;
+ }
+ .input-panel .field>input,
+ .input-panel .field>select,
+ .input-panel .field>.unit,
+ .input-panel .field.full>input,
+ .input-panel .field.full>select,
+ .input-panel .field.full>.unit,
+ .input-panel .field.full>.fields>.field>input,
+ .input-panel .field.full>.fields>.field>select,
+ .input-panel .field.full>.fields>.field>.unit{
+  grid-column:1!important;grid-row:2!important;
+  width:100%!important;max-width:100%!important;
+  min-width:0!important;justify-self:stretch!important;
+ }
+ .input-panel .field.full>.status,
+ .input-panel .field.full>.fields{
+  grid-column:1!important;grid-row:auto!important;
+  width:100%!important;min-width:0!important;
+ }
+ .input-panel .field>.hint,
+ .input-panel .field.full>.hint{display:none!important}
+ .input-panel .field .hint-popover{
+  left:8px!important;right:8px!important;
+  top:calc(100% - 2px)!important;max-width:none!important;
+ }
+}
+@media(max-width:720px){
+ .input-panel .field,
+ .input-panel .field.full,
+ .input-panel .field.full>.fields>.field{
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+}
+
+
+/* v29 — labels centered above their corresponding controls */
+.input-panel .field,
+.input-panel .field.full,
+.input-panel .field.full>.fields>.field{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:7px!important;
+}
+.input-panel .field>label,
+.input-panel .field.full>label,
+.input-panel .field.full>.fields>.field>label{
+ display:flex!important;
+ justify-content:center!important;
+ align-items:center!important;
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ margin:0!important;
+ text-align:center!important;
+ line-height:1.35!important;
+}
+.input-panel .field>input,
+.input-panel .field>select,
+.input-panel .field>.unit,
+.input-panel .field.full>input,
+.input-panel .field.full>select,
+.input-panel .field.full>.unit,
+.input-panel .field.full>.fields>.field>input,
+.input-panel .field.full>.fields>.field>select,
+.input-panel .field.full>.fields>.field>.unit{
+ width:100%!important;
+ max-width:100%!important;
+ min-width:0!important;
+ align-self:stretch!important;
+}
+.input-panel .field>.hint,
+.input-panel .field.full>.hint{display:none!important}
+.input-panel .field.full>.status,
+.input-panel .field.full>.fields{
+ width:100%!important;min-width:0!important;
+}
+.input-panel .field .hint-trigger{margin-left:2px!important}
+
+
+/* v30 — KPI units and status suffixes match the numeric value size */
+.electrical-panel .stat-value{align-items:baseline;gap:7px}
+.electrical-panel .stat-value>span{
+ color:#d4b36d!important;
+ font-size:27px!important;
+ font-weight:800!important;
+ line-height:1.15!important;
+ letter-spacing:-.025em!important;
+ white-space:nowrap;
+}
+@media(max-width:700px){
+ .electrical-panel .stat-value>span{font-size:22px!important}
+}
+
+
+/* Left-align all values in the cable-selection table */
+.selection-table th,
+.selection-table td { text-align:left !important; }
+.selection-table th:first-child,
+.selection-table td:first-child { text-align:left !important; padding-left:10px; }
+.selection-table td:last-child,
+.selection-table td:last-child .pill { text-align:left !important; }
+.selection-table td:last-child .pill { display:inline-block; margin-left:0; }
+
+
+/* User-approved alignment rules: centered selection table, left-aligned input values */
+.selection-table th,
+.selection-table td,
+.selection-table td:last-child .pill {
+  text-align: center !important;
+}
+.selection-table td:last-child .pill {
+  display: inline-block;
+  margin-left: 0;
+}
+.input-panel input,
+.input-panel select,
+.input-panel .unit input,
+.rare-settings input,
+.rare-settings select {
+  text-align: left !important;
+}
+
+
+/* Keep native number steppers clear of the entered value */
+.input-panel input[type="number"],
+.rare-settings input[type="number"] {
+  box-sizing: border-box;
+  padding-right: 36px !important;
+  text-align: left !important;
+}
+.input-panel input[type="number"]::-webkit-inner-spin-button,
+.rare-settings input[type="number"]::-webkit-inner-spin-button {
+  margin-left: 5px;
+  margin-right: 2px;
+  opacity: 1;
+}
+.input-panel input[type="number"]::-webkit-outer-spin-button,
+.rare-settings input[type="number"]::-webkit-outer-spin-button {
+  margin-right: 2px;
+}
+
+
+
+/* ==========================================================
+   KabelPro Design System — KL 0.4 kV
+   Visual-only layer. Calculation logic and DOM hooks untouched.
+   ========================================================== */
+:root {
+  --bg: #1B1E23 !important;
+  --panel: #242A2F !important;
+  --panel2: #20262B !important;
+  --line: #3A4248 !important;
+  --violet: #E3B84F !important;
+  --cyan: #E3B84F !important;
+  --text: #E8EDF0 !important;
+  --muted: #A6B0B8 !important;
+  --green: #39B982 !important;
+  --amber: #E3B84F !important;
+  --red: #E36F79 !important;
+}
+html, body {
+  background: #1B1E23 !important;
+  color: #E8EDF0 !important;
+  font-family: Isocpeur, sans-serif !important;
+  letter-spacing: 0 !important;
+}
+body { background-image: none !important; font-size: 13px !important; line-height: 1.45 !important; }
+* { box-sizing: border-box; }
+.wrap { max-width: 100% !important; padding: 16px 18px 34px !important; }
+.top {
+  margin: 0 -18px 14px !important;
+  padding: 10px 18px 13px !important;
+  background: #20252A !important;
+  border-bottom: 1px solid #3A4248 !important;
+}
+.eyebrow { color: #E3B84F !important; font-size: 10px !important; letter-spacing: .12em !important; }
+.title { color: #E8EDF0 !important; font-size: 25px !important; font-weight: 700 !important; letter-spacing: 0 !important; }
+.sub { color: #A6B0B8 !important; font-size: 12px !important; }
+.tag {
+  color: #F0C766 !important; background: #302A20 !important;
+  border: 1px solid #655333 !important; border-radius: 6px !important;
+  padding: 6px 9px !important; font-size: 10px !important;
+}
+.grid {
+  grid-template-columns: minmax(0, 40%) minmax(0, 60%) !important;
+  gap: 16px !important; align-items: start !important;
+}
+.panel {
+  background: #242A2F !important; border: 1px solid #3A4248 !important;
+  border-radius: 8px !important; padding: 14px !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.14) !important;
+}
+.panel h2 {
+  color: #E8EDF0 !important; font-size: 15px !important;
+  font-weight: 600 !important; letter-spacing: 0 !important;
+  margin: 0 0 11px !important;
+}
+.fields { gap: 8px 10px !important; }
+label {
+  color: #A6B0B8 !important; font-size: 12px !important;
+  font-weight: 500 !important; line-height: 1.3 !important;
+}
+.input-panel { padding: 14px !important; }
+.input-panel .field {
+  grid-template-columns: minmax(0,1fr) minmax(120px, 36%) !important;
+  gap: 3px 12px !important; padding: 9px 10px !important;
+  border: 1px solid #3A4248 !important; border-radius: 6px !important;
+  background: #20262B !important;
+}
+.input-panel .field > label {
+  color: #D7DDE1 !important; font-size: 12px !important;
+  font-weight: 500 !important;
+}
+.input-panel .field > .hint {
+  color: #89959E !important; font-size: 10px !important;
+}
+input, select, .input-panel .field > input, .input-panel .field > select,
+.input-panel .field > .unit input {
+  height: 39px !important; border: 1px solid #3A4248 !important;
+  border-radius: 6px !important; background: #171C20 !important;
+  color: #E8EDF0 !important; font-family: Isocpeur, sans-serif !important;
+  font-size: 14px !important; text-align: center !important;
+  padding: 8px 10px !important; outline: none !important;
+}
+input:focus, select:focus {
+  border-color: #E3B84F !important;
+  box-shadow: 0 0 0 2px rgba(227,184,79,.14) !important;
+}
+.input-panel .field > .unit { gap: 8px !important; }
+.input-panel .field > .unit span {
+  color: #E3B84F !important; font-size: 11px !important;
+  font-weight: 600 !important;
+}
+.hint, .foot { color: #89959E !important; font-size: 10px !important; }
+.section { border-top: 1px solid #3A4248 !important; }
+.btn {
+  min-height: 39px !important; border: 1px solid #F0C766 !important;
+  border-radius: 6px !important; background: #E3B84F !important;
+  color: #202020 !important; font-family: Isocpeur, sans-serif !important;
+  font-size: 14px !important; font-weight: 700 !important;
+  box-shadow: none !important;
+}
+.btn:hover { background: #F0C766 !important; }
+.results { gap: 12px !important; }
+.electrical-layout { gap: 12px !important; }
+.stat, .reserve-viz {
+  background: #20262B !important; border: 1px solid #3A4248 !important;
+  border-radius: 8px !important; padding: 12px !important;
+}
+.stat small { color: #A6B0B8 !important; font-size: 11px !important; }
+.stat strong {
+  color: #E8EDF0 !important; font-family: Isocpeur, sans-serif !important;
+  font-size: 25px !important; font-weight: 700 !important;
+}
+.stat-value span { color: #E3B84F !important; font-family: Isocpeur, sans-serif !important; }
+.status {
+  background: #302A20 !important; border: 1px solid #76613A !important;
+  color: #F0D99E !important; border-radius: 6px !important;
+  padding: 10px 12px !important; font-size: 12px !important;
+}
+.status.ok { background: #202C24 !important; border-color: #42634B !important; color: #A8D7B1 !important; }
+.status.bad { background: #302326 !important; border-color: #744347 !important; color: #E6A3A3 !important; }
+.tablewrap {
+  background: #20262B !important; border: 1px solid #3A4248 !important;
+  border-radius: 8px !important;
+}
+table { font-family: Isocpeur, sans-serif !important; font-size: 12px !important; }
+.selection-table th {
+  height: 40px !important; background: #20252A !important;
+  color: #A6B0B8 !important; border-bottom: 1px solid #3A4248 !important;
+  font-family: Isocpeur, sans-serif !important; font-size: 12px !important;
+}
+.selection-table td {
+  height: 38px !important; color: #D7DDE1 !important;
+  border-bottom: 1px solid #343D43 !important; font-size: 12px !important;
+}
+.selection-table tbody tr:nth-child(even):not(.recommended) { background: rgba(255,255,255,.018) !important; }
+.selection-table tbody tr:hover:not(.recommended) { background: rgba(227,184,79,.07) !important; }
+tr.recommended {
+  background: rgba(227,184,79,.12) !important;
+  outline: 1px solid rgba(227,184,79,.55) !important;
+  outline-offset: -1px !important;
+}
+tr.recommended td { color: #F0E4C5 !important; }
+.pill { border-radius: 5px !important; font-family: Isocpeur, sans-serif !important; font-size: 11px !important; }
+.pass { background: #20372A !important; color: #9BD8AE !important; border: 1px solid #42634B !important; }
+.fail { background: #3A2528 !important; color: #F0A6AA !important; border: 1px solid #744347 !important; }
+.pending { background: #3A3222 !important; color: #E6C987 !important; border: 1px solid #76613A !important; }
+.check {
+  background: #20262B !important; border: 1px solid #3A4248 !important;
+  border-radius: 6px !important; padding: 10px !important;
+}
+.check b { color: #E8EDF0 !important; font-size: 13px !important; }
+.check small { color: #A6B0B8 !important; font-size: 11px !important; }
+.reserve-head b { color: #E8EDF0 !important; font-size: 12px !important; }
+.reserve-head span { color: #E3B84F !important; }
+.reserve-line { color: #C4CCD2 !important; }
+.reserve-line strong { font-family: Isocpeur, sans-serif !important; }
+.reserve-track { background: #3A4248 !important; }
+.rare-settings { background: #20262B !important; border-color: #3A4248 !important; border-radius: 6px !important; }
+.rare-settings summary { color: #E3B84F !important; font-size: 12px !important; }
+.custom-scroll::-webkit-scrollbar-thumb { background: #59636B !important; }
+@media (max-width: 1100px) {
+  .grid { grid-template-columns: minmax(0,1fr) !important; }
+}
+@media (max-width: 700px) {
+  .wrap { padding: 12px 10px 26px !important; }
+  .top { margin: 0 -10px 12px !important; padding: 10px !important; }
+  .grid { gap: 12px !important; }
+  .panel { padding: 12px !important; }
+  .input-panel .field { grid-template-columns: minmax(0,44%) minmax(0,1fr) !important; }
+  .stats { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+
+/* v26 — IBM Plex Sans: единая читаемая типографика инженерного интерфейса */
+body,button,input,select,textarea,table,th,td,.mono,
+.stat strong,.stat-value span,.reserve-line strong,.reserve-detail,
+.input-panel .field>.unit input{
+  font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+}
+body{font-size:14px;line-height:1.5}
+input,select,button{font-variant-numeric:tabular-nums lining-nums}
+.stat strong,.stat-value span,table,.mono,.reserve-line strong,.reserve-detail,
+.input-panel .field>.unit input{
+  font-variant-numeric:tabular-nums lining-nums;
+}
+
+
+/* Final font override: replace legacy Isocpeur declarations */
+body,body *{
+  font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif !important;
+}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><div class="eyebrow">КабельПро PRO · инженерный модуль</div><div class="title">Расчёт КЛ 0,4 кВ</div><div class="sub">Промежуточная версия: основной источник токов — БыстроКабель для АВБбШв 4×S; таблица 21 ГОСТ 31996-2012 сохранена как альтернативная база.</div></div><div class="tag">ИНЖЕНЕРНЫЙ МИНИМАЛИЗМ · v20</div></header>
+<nav class="section-nav" aria-label="Разделы расчёта">
+<a href="#inputPanel" class="active">01 · Исходные данные</a>
+<a href="#selectionPanel">02 · Подбор сечения</a>
+<a href="#referencePanel">03 · Справочная база</a>
+<a href="#checksPanel">04 · Проверки и ограничения</a>
+</nav>
+<div class="grid">
+<section class="panel input-panel" id="inputPanel"><h2>01 · Исходные данные</h2><div class="fields">
+<div class="field full"><label>Марка кабеля</label><select id="brand"><option value="vvg">ВВГ · медь · ПВХ</option><option value="vvng">ВВГнг · медь · ПВХ</option><option value="avvg">АВВГ · алюминий · ПВХ</option><option value="avbb" selected>АВБбШв · алюминий · ПВХ · броня</option></select></div>
+
+<div class="field"><label>Напряжение сети</label><select id="voltage"><option value="400" selected>400 В · 3-ф</option><option value="380">380 В · 3-ф</option><option value="230">230 В · 1-ф</option><option value="220">220 В · 1-ф</option></select></div>
+<div class="field"><label>Способ прокладки</label><select id="lay"><option value="soil">Непосредственно в земле</option><option value="air">На воздухе</option><option value="pipe" selected>ПНД-труба в земле</option></select></div>
+<div class="field"><label>Тип нагрузки</label><select id="loadmode"><option value="P" selected>Активная мощность</option><option value="I">Ток нагрузки</option></select></div>
+<div class="field"><label id="loadlabel">Мощность</label><div class="unit"><input id="load" type="number" min="0.1" step="0.1" value="150"><span id="loadunit">кВт</span></div></div>
+<div class="field"><label>Длина линии</label><div class="unit"><input id="length" type="number" min="1" value="100"><span>м</span></div></div>
+<div class="field"><label>cos φ</label><input id="cos" type="number" min="0.5" max="1" step="0.01" value="0.9"></div>
+<div class="field"><label>Начальное число параллельных кабелей / труб</label><select id="parallel"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select><div class="hint">В каждой трубе — один кабель. Это начальное число; при необходимости калькулятор увеличит его автоматически до 6 по таблице П3.2.</div></div>
+<div class="field"><label>Нагруженные жилы</label><select id="loaded"><option value="4" selected>4 · все жилы нагружены</option><option value="3">3 · PEN не нагружен</option></select><div class="hint">По умолчанию приняты 4 нагруженные жилы равного сечения. Применяется коэффициент K₄ = 0,93.</div></div>
+<div class="field"><label>Допустимая потеря напряжения</label><div class="unit"><input id="limit" type="number" min="0.5" max="20" step="0.5" value="4.5"><span>%</span></div></div>
+</div>
+<div class="section"><h2>02 · Условия короткого замыкания</h2><div class="fields">
+
+<div class="field"><label>Ток КЗ в точке линии <span style="color:#a9a2bb">(необязательно)</span></label><div class="unit"><input id="ikz" type="number" min="0" step="0.1" placeholder="Не задан"><span>кА</span></div></div>
+<div class="field"><label>Время отключения КЗ <span style="color:#a9a2bb">(необязательно)</span></label><div class="unit"><input id="time" type="number" min="0.01" step="0.01" placeholder="Не задан"><span>с</span></div></div>
+<div class="field"><label>Световой просвет между наружными поверхностями труб/кабелей</label><select id="spacing"><option value="100" selected>100 мм</option><option value="200">200 мм</option><option value="300">300 мм</option></select><div class="hint">Для прокладки в земле — расстояния из таблицы П3.2 РД 34.20.508: 100, 200 или 300 мм. Интерполяция не применяется.</div></div>
+<div class="field full" id="pipefields"><div class="status">Каталожные токи БыстроКабель приведены для воздуха/земли и не подтверждают допустимый ток одиночного кабеля в ПНД-трубе. Групповой коэффициент также не заменяет проверку токовой нагрузки одной трубы. Тепловая модель не применяется; до подтверждения отдельной нормативной методики подбор в трубе остаётся предварительным.</div><div class="fields" style="margin-top:10px"><div class="field"><label>Наружный диаметр кабеля (4-жильный)</label><div class="unit"><input id="cableod" type="text" value="" placeholder="После подбора сечения" readonly><span>мм</span></div><div class="hint" id="cableodSource">Определяется автоматически по марке и выбранному сечению.</div></div><div class="field"><label>Длина участка кабеля в трубе</label><div class="unit"><input id="pipeLength" type="number" min="0" step="1" value="0"><span>м</span></div><div class="hint">Ктр = 0,88 применяется по п. 1.5 РД 34.20.508 при длине участка в трубе более 10 м.</div></div><div class="field"><label>Температура грунта</label><div class="unit"><input id="soiltemp" type="number" value="15"><span>°C</span></div></div><div class="field"><label>Удельное тепловое сопротивление грунта</label><div class="unit"><input id="rho" type="number" min="0.1" step="0.1" value="1.2"><span>К·м/Вт</span></div></div></div></div>
+</div><details class="rare-settings">
+<summary>Дополнительные настройки</summary>
+<div class="field rare-source"><label>Источник допустимых токов</label><select id="ampSource"><option value="manufacturer" selected>БыстроКабель · основной источник для АВБбШв 4×S</option><option value="gost">ГОСТ 31996-2012 · таблица 21 · альтернативный расчёт</option></select><div class="hint" id="ampSourceHint">Основной режим. Для отсутствующих в каталоге сечений ток не интерполируется.</div></div>
+</details>
+<button class="btn" id="calc">Выполнить расчёт</button><div class="foot">Отображение округляется до 3 знаков. Внутренние вычисления выполняются с полной точностью.</div></div>
+</section>
+<section class="results" id="resultsPanel">
+<div class="panel electrical-panel" id="electricalPanel"><h2>03 · Электрические параметры</h2><div class="electrical-layout"><div class="stats"><div class="stat"><small>Расчётный ток</small><div class="stat-value"><strong id="outI">—</strong><span>А</span></div></div><div class="stat"><small>Базовый ток выбранного сечения</small><div class="stat-value"><strong id="outIz">—</strong><span>А</span></div><small>До поправок условий прокладки</small></div><div class="stat"><small>Потеря напряжения</small><div class="stat-value"><strong id="outDu">—</strong><span>%</span></div></div><div class="stat"><small>Минимум по КЗ</small><div class="stat-value"><strong id="outS">—</strong><span id="outSK">мм²</span></div><small>При вводе данных КЗ</small></div></div><div id="reserveViz" class="reserve-viz"><div class="reserve-head"><b>Запас электрических параметров</b><span>ОЖИДАНИЕ РАСЧЁТА</span></div><div class="reserve-empty">Выполните расчёт — здесь появятся графики загрузки кабеля, потери напряжения и проверки КЗ.</div></div></div><div id="overall" class="status" style="margin-top:12px">Заполните исходные данные и выполните расчёт.</div></div>
+<div class="panel selection-panel" id="selectionPanel"><h2>04 · Подбор сечения по совокупности проверок</h2><p class="muted" style="margin:0 0 10px">Показано рекомендуемое сечение и до двух ближайших вариантов меньше и больше. Выбранный вариант выделен увеличенным шрифтом.</p><div class="tablewrap"><table class="selection-table"><colgroup><col style="width:8%"><col style="width:10%"><col style="width:13%"><col style="width:10%"><col style="width:7%"><col style="width:12%"><col style="width:9%"><col style="width:16%"><col style="width:15%"></colgroup><thead><tr><th>Сечение</th><th>Iраб. на кабель, А</th><th>Iдоп. на кабель, А (базовый)</th><th>Загрузка кабеля, %</th><th>ΔU, %</th><th>Проверка КЗ</th><th>Iкз кабеля, 1 с</th><th>Рекомендуемый автомат</th><th>Итог</th></tr></thead><tbody id="rows"><tr><td colspan="9" style="text-align:center;color:#aaa">Ожидание расчёта</td></tr></tbody></table></div><div class="foot">Iраб. на кабель = общий расчётный ток / число параллельных кабелей. Iдоп. базовый на кабель = ток выбранной базы × K₄. Загрузка базовая = Iраб. на кабель / Iдоп. базовый × 100%. Поправки группировки и условий прокладки выводятся отдельно и не скрывают базовые значения. Рекомендуемый номинал автоматического выключателя определяется ориентировочно по общему расчётному току нагрузки — выбирается ближайший больший стандартный номинал. Согласование автомата с допустимым током кабеля, характеристикой срабатывания и отключающей способностью в этом калькуляторе не выполняется; окончательный выбор аппарата требует отдельной проверки проекта. Для ПНД-трубы в таблице отображается базовый ток земли с K₄; эти числа приведены до отдельной тепловой поправки трубы и группировки. Проверка КЗ выполняется только при вводе тока КЗ и времени отключения.</div></div>
+<div class="panel pipe-panel" id="pipeResultPanel"><h2>05 · Автоматический выбор ПЭ-трубы</h2><div id="pipeResult" class="status">После расчёта здесь появится рекомендуемый типоразмер трубы.</div><div class="checks" style="margin-top:10px"><div class="check"><b>Назначенный типоразмер</b><small id="pipeSize">—</small></div><div class="check"><b>Внутренний диаметр</b><small id="pipeInner">—</small></div><div class="check"><b>Наружный диаметр кабеля</b><small id="pipeCable">—</small></div><div class="check"><b>Геометрическая проверка</b><small id="pipeFit">—</small></div></div><div class="foot">Назначение трубы выполняется по заданному вами правилу сечения. Проверка только по диаметрам не заменяет проверку заполнения трубы, протяжки, радиуса изгиба и теплового режима.</div></div>
+<div class="panel reference-panel" id="referencePanel"><h2>06 · Справочная база токов АВБбШв 4×S</h2><p class="hint">Обе базы сохранены независимо. Основной расчёт по умолчанию использует БыстроКабель; ГОСТ 31996-2012, таблица 21 доступен через переключатель источника выше.</p><div class="tablewrap"><table style="min-width:720px"><thead><tr><th>Сечение, мм²</th><th>БыстроКабель · воздух, А</th><th>БыстроКабель · земля, А</th><th>ГОСТ · воздух, А</th><th>ГОСТ · земля, А</th></tr></thead><tbody id="sourceCompare"></tbody></table></div><div class="foot">Каталожные значения БыстроКабель перенесены из предоставленных пользователем скриншотов. Значения ГОСТ хранятся как отдельная альтернативная база. Коэффициент четырёх нагруженных жил K₄ = 0,93 применяется в расчётной части; совместимость его применения с исходными условиями каталога требует подтверждения документацией производителя.</div></div>
+<div class="panel checks-panel" id="checksPanel"><h2>07 · Контрольные проверки</h2><div class="checks" id="checks"><div class="check"><b>Исходные данные</b><small>Ожидание расчёта</small></div><div class="check"><b>Прокладка в ПНД</b><small>Тепловая модель требует проверки</small></div></div></div>
+<div class="panel standards-panel" id="standardsPanel"><h2>08 · Принятые нормативные ограничения</h2><ul class="hint" style="padding-left:18px;line-height:1.8"><li>Для АВБбШв 4×S основной источник — каталог БыстроКабель; альтернативный источник — отдельная база ГОСТ 31996-2012, таблица 21. Переключение источника не смешивает и не перезаписывает данные.</li><li>Токовые таблицы ГОСТ 31996-2012, таблицы 19 и 21, сохранены как справочная нормативная база для соответствующих типов кабелей.</li><li>Для принятого режима сети по умолчанию: четырёхжильный кабель с равными жилами, все 4 жилы нагружены. К длительно допустимому току применяется коэффициент K₄ = 0,93. При выборе режима «3 · PEN не нагружен» коэффициент не применяется. Основание: примечание ГОСТ 31996-2012 к токовым таблицам.</li><li>Для прокладки в земле и в трубах применяются коэффициенты группировки по РД 34.20.508, приложение 3, таблица П3.2: 100, 200 и 300 мм; 1–6 кабелей. Для количества более 6 коэффициент не экстраполируется.</li><li>Для участка кабеля в земле в трубе длиной более 10 м применяется Kтр = 0,88 по п. 1.5 РД 34.20.508 (линия до 10 кВ).</li><li>Термическая стойкость жилы: адиабатическая проверка с k = 115 для Cu/PVC и 76 для Al/PVC (жила кабеля, 70→160 °C; сечение до 300 мм²).</li></ul></div>
+</section></div></main>
+<script>
+const SECS=[2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+// ГОСТ 31996-2012: многожильные кабели PVC, значения на воздухе / в земле.
+const AMP={Cu:{air:[21,27,36,46,63,84,112,137,167,211,261,302,346,397],soil:[27,36,47,59,79,102,133,158,187,231,279,317,358,405]},Al:{air:[21,29,37,50,67,87,106,126,161,197,229,261,302,359],soil:[28,37,44,59,77,102,123,143,178,214,244,274,312,363]}};
+// Отдельная альтернативная база: ГОСТ 31996-2012, таблица 21 (многожильные кабели с алюминиевыми жилами). Значения хранятся независимо от БыстроКабель.
+const GOST21_AL={air:[21,29,37,50,67,87,106,126,161,197,229,261,302,359],soil:[28,37,44,59,77,102,123,143,178,214,244,274,312,363]};
+// АВБбШв 4×S, 1 кВ — данные БыстроКабель со скриншотов пользователя.
+// air/soil: длительно допустимый ток, ikz1s: допустимый ток КЗ за 1 с.
+const AVBB_4C_BYSTROKABEL = {
+ 10:{air:46,soil:54,ikz1s:1.09},16:{air:62,soil:71,ikz1s:1.74},
+ 25:{air:81,soil:93,ikz1s:2.78},35:{air:101,soil:112,ikz1s:3.86},50:{air:126,soil:136,ikz1s:5.23},
+ 70:{air:155,soil:165,ikz1s:7.54},95:{air:189,soil:197,ikz1s:10.48},
+ 120:{air:219,soil:224,ikz1s:13.21},150:{air:253,soil:254,ikz1s:16.30},
+ 185:{air:291,soil:286,ikz1s:20.39},240:{air:343,soil:330,ikz1s:26.80}
+};
+function getAmpacity(section,mat,lay){
+ const i=SECS.indexOf(section),side=lay==='air'?'air':'soil';
+ if($('brand').value==='avbb' && $('ampSource').value==='manufacturer'){
+  const d=AVBB_4C_BYSTROKABEL[section];return d?d[side]:null;
+ }
+ if($('brand').value==='avbb' && $('ampSource').value==='gost') return i<0?null:GOST21_AL[side][i];
+ return i<0?null:AMP[mat][side][i];
+}
+function refreshAmpSource(){
+ const isAvbb=$('brand').value==='avbb';
+ $('ampSource').disabled=!isAvbb;
+ if(!isAvbb) $('ampSourceHint').textContent='Для выбранной марки используется табличная база ГОСТ; база БыстроКабель относится только к АВБбШв 4×S.';
+ else if($('ampSource').value==='manufacturer') $('ampSourceHint').textContent='Основной режим: БыстроКабель. Каталожные токи не интерполируются; базовые условия производителя ещё требуют документального подтверждения.';
+ else $('ampSourceHint').textContent='Альтернативный режим: ГОСТ 31996-2012, таблица 21. Значения хранятся отдельно от каталога БыстроКабель.';
+}
+function getCatalogIkz1s(section){return $('brand').value==='avbb'?(AVBB_4C_BYSTROKABEL[section]?.ikz1s??null):null;}
+// R20, Ом/км (Cu/Al); X — приближённая реактивная составляющая многожильного кабеля.
+const RX={2.5:[7.41,12.0,.09],4:[4.61,7.41,.085],6:[3.08,4.61,.08],10:[1.83,3.08,.075],16:[1.15,1.91,.07],25:[.727,1.20,.068],35:[.524,.868,.066],50:[.387,.641,.064],70:[.268,.443,.062],95:[.193,.320,.060],120:[.153,.253,.059],150:[.124,.206,.058],185:[.0991,.164,.057],240:[.0754,.125,.056]};
+// РД 34.20.508, приложение 3, таблица П3.2: количество кабелей 1–6.
+const GROUP_RD={100:[1,.90,.85,.80,.78,.75],200:[1,.92,.87,.84,.82,.81],300:[1,.93,.90,.87,.86,.85]};
+// РД 34.20.508, п. 1.5: при участке в земле в трубах более 10 м, для линий до 10 кВ.
+const K_PIPE_RD=0.88;
+const $=id=>document.getElementById(id), num=id=>Number($(id).value), fmt=(v,n=3)=>Number.isFinite(v)?v.toFixed(n):'—';
+function brand(){return $('brand').value==='vvg'||$('brand').value==='vvng'?{mat:'Cu',name:$('brand').selectedOptions[0].text}:{mat:'Al',name:$('brand').selectedOptions[0].text}}
+function refreshMode(){const p=$('loadmode').value==='P';$('loadlabel').textContent=p?'Мощность':'Ток нагрузки';$('loadunit').textContent=p?'кВт':'А';$('pipefields').classList.toggle('hide',$('lay').value!=='pipe')}
+$('loadmode').onchange=refreshMode;$('lay').onchange=refreshMode;$('brand').onchange=()=>{refreshAmpSource();calculate()};$('ampSource').onchange=()=>{refreshAmpSource();calculate()};refreshMode();refreshAmpSource();
+// Справочные наружные диаметры 4-жильных кабелей 0,66/1 кВ.
+ // Значения привязаны к конкретным опубликованным конструктивным таблицам;
+ // для отсутствующей марки/сечения диаметр не подменяется оценочным.
+const CABLE_OD_4C = {
+ avbb:{10:20.3,16:22.5,25:26.7,35:29.3,50:33.4,70:37.2,95:41.1,120:44.1,150:47.7,185:51.4,240:57.7},
+ avvg:{2.5:11.9,4:14.0,6:15.1,10:16.9,16:19.1,25:25.2,35:27.5,50:31.0,70:35.0,95:39.6,120:42.9,150:47.2,185:51.8,240:58.3},
+ vvg:{2.5:11.4,4:13.5,6:14.7,10:16.7,16:18.5,25:24.2,35:25.8,50:32.3,70:32.2,95:36.8,120:40.2,150:42.7,185:47.2,240:53.2}
+};
+function getCableOuterDiameter(section){
+ const brandKey=$('brand').value;
+ const value=CABLE_OD_4C[brandKey]?.[section];
+ return Number.isFinite(value)?value:null;
+}
+function updateCableDiameter(section){
+ const value=section?getCableOuterDiameter(section):null;
+ $('cableod').value=value===null?'':String(value);
+ $('cableodSource').textContent=value===null
+  ?'Нет подтверждённого значения для этой марки и сечения. Нужен паспорт/каталог изготовителя.'
+  :'Автоматически по справочнику для 4-жильного исполнения; паспорт конкретного производителя имеет приоритет.';
+ return value;
+}
+function selectPipe(section){
+ // Правило пользователя: <50 мм² -> 63×3,5; 50–150 мм² -> 110×6,6; 185/240 мм² -> 160×9,5.
+ if(section<50) return {name:'ПЭ 63×3,5 мм · SN16 F3',od:63,wall:3.5,id:56};
+ if(section>=50&&section<=150) return {name:'ПЭ 110×6,6 мм · SN16 F3',od:110,wall:6.6,id:96.8};
+ if(section===185||section===240) return {name:'ПЭ 160×9,5 мм · SN16 F3',od:160,wall:9.5,id:141};
+ return null;
+}
+function renderPipe(section,lay,par){
+ const box=$('pipeResultPanel'); box.classList.toggle('hide',lay!=='pipe');
+ if(lay!=='pipe') return;
+ const p=section?selectPipe(section):null;
+ const cable=updateCableDiameter(section);
+ if(!p){$('cableod').value='';$('cableodSource').textContent='Ожидает предварительного подбора сечения.';$('pipeResult').className='status bad';$('pipeResult').textContent='Для выбранного предварительного сечения типоразмер трубы по заданному правилу не определён.';$('pipeSize').textContent='—';$('pipeInner').textContent='—';$('pipeCable').textContent=cable===null?'—':fmt(cable,1)+' мм';$('pipeFit').textContent='Не проверено';return;}
+ const fit=cable!==null&&cable<p.id;
+ $('pipeSize').textContent=p.name;$('pipeInner').textContent=fmt(p.id,1)+' мм';$('pipeCable').textContent=fmt(cable,1)+' мм';
+ $('pipeFit').textContent=cable===null?'Нет данных о наружном диаметре':fit?(par>1?`Каждый кабель помещается в отдельную трубу; зазор ${fmt(p.id-cable,1)} мм`:`Предварительно проходит: зазор по диаметру ${fmt(p.id-cable,1)} мм`):'Не проходит: наружный диаметр кабеля не меньше внутреннего диаметра трубы';
+ $('pipeResult').className='status '+(fit?'ok':'bad');
+ $('pipeResult').textContent=`По предварительному сечению ${section} мм² автоматически назначена ${p.name}. ${cable===null?'Геометрическая проверка невозможна: отсутствует подтверждённый наружный диаметр.':fit?'По простому сравнению диаметров каждый кабель помещается в отдельную трубу.':'Геометрическая проверка не пройдена или требует уточнения.'} Тепловая проверка допустимого тока ПНД-трубы не моделируется — результат требует проектного подтверждения.`;
+}
+function renderSourceCompare(){
+ const rows=[10,16,25,35,50,70,95,120,150,185,240];
+ $('sourceCompare').innerHTML=rows.map(s=>{const d=AVBB_4C_BYSTROKABEL[s],i=SECS.indexOf(s);return `<tr><td>${s}</td><td>${d.air}</td><td>${d.soil}</td><td>${GOST21_AL.air[i]}</td><td>${GOST21_AL.soil[i]}</td></tr>`}).join('');
+}
+function calculate(){
+ const b=brand(),mat=b.mat,V=num('voltage'),L=num('length'),cos=num('cos'),parStart=num('parallel'),loaded=num('loaded'),lim=num('limit'),lay=$('lay').value,one=V<300;
+ const IkzRaw=$('ikz').value.trim(), timeRaw=$('time').value.trim();
+ const hasIkz=IkzRaw!==''&&Number(IkzRaw)>0, hasTime=timeRaw!==''&&Number(timeRaw)>0;
+ const doKz=hasIkz&&hasTime, partialKz=(hasIkz!==hasTime);
+ const Ikz=hasIkz?Number(IkzRaw):null, t=hasTime?Number(timeRaw):null;
+ const valid=L>0&&cos>=.5&&cos<=1&&num('load')>0&&lim>0;
+ if(!valid){
+  $('overall').className='status bad';
+  $('overall').textContent='Ошибка исходных данных: проверьте длину, нагрузку, cos φ и допустимую потерю напряжения.';
+  return;
+ }
+ const I=$('loadmode').value==='P'?num('load')*1000/((one?V:Math.sqrt(3)*V)*cos):num('load');
+ $('outI').textContent=fmt(I,2);
+ const sin=Math.sqrt(1-cos*cos),k4=loaded===4?0.93:1;
+ const spacing=Number($('spacing').value), groupRow=GROUP_RD[spacing];
+ const pipeLength=lay==='pipe'?num('pipeLength'):0, kPipe=(lay==='pipe'&&pipeLength>10)?K_PIPE_RD:1;
+ const k=mat==='Cu'?115:76,Smin=doKz?Ikz*1000*Math.sqrt(t)/k:null;
+ $('outS').textContent=doKz?fmt(Smin,2):'—';
+ $('outSK').textContent=doKz?'мм²':'не проводилась';
+
+ // Автоподбор параллельности: сначала проверяем выбранное пользователем число,
+ // затем последовательно увеличиваем его до 6 — предела таблицы П3.2 РД 34.20.508.
+ function evaluateConfiguration(n){
+  const kGroup=(lay==='soil'||lay==='pipe')?(n===1?1:(n<=6?groupRow[n-1]:null)):1;
+  const groupingUnverified=((lay==='soil'||lay==='pipe')&&kGroup===null)||(lay==='air'&&n>1);
+  const rows=[];
+  for(let i=0;i<SECS.length;i++){
+   const s=SECS[i],rx=RX[s],r20=rx[mat==='Cu'?0:1],r=r20*(1+(mat==='Cu'?.00393:.00403)*(70-20)),x=rx[2];
+   const izBase=getAmpacity(s,mat,lay);
+   const izOne=izBase===null?null:izBase*k4*(kGroup===null?1:kGroup)*kPipe,iz=izOne===null?null:izOne*n;
+   const du=(one?2:Math.sqrt(3))*I*(L/1000)*(r*cos+x*sin)/n/V*100;
+   const volt=du<=lim,kzOk=doKz?s>=Smin:null;
+   const iPerCable=I/n,amp=izOne===null?null:iPerCable<=izOne,load=izOne?iPerCable/izOne*100:null;
+   const pass=amp===true&&volt===true&&(kzOk===null||kzOk===true)&&!groupingUnverified;
+   rows.push({s,iz,izOne,iPerCable,load,du,pass,amp,ampUnknown:lay!=='pipe'&&izBase===null,ikz1s:getCatalogIkz1s(s),volt,kzOk,pipePending:lay==='pipe',groupPending:groupingUnverified});
+  }
+  const eligible=rows.filter(x=>x.volt&&x.amp===true&&(x.kzOk===null||x.kzOk)&&!groupingUnverified);
+  return {n,kGroup,groupingUnverified,rows,eligible,candidate:eligible[0]||null};
+ }
+ let chosen=null;
+ const maxParallel=6;
+ for(let n=Math.max(1,parStart);n<=maxParallel;n++){
+  const attempt=evaluateConfiguration(n);
+  if(attempt.candidate){chosen=attempt;break;}
+ }
+ // If a valid configuration is found, make the actual displayed inputs and all
+ // downstream calculations use that same number of parallel cable lines.
+ let par=chosen?chosen.n:parStart;
+ if(chosen&&Number($('parallel').value)!==par){$('parallel').value=String(par);}
+ const config=evaluateConfiguration(par);
+ const kGroup=config.kGroup,groupingUnverified=config.groupingUnverified,table=config.rows;
+ const breakerSeries=[6,10,13,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3200,4000];
+ const recommendedBreaker=breakerSeries.find(n=>n>=I)||null;
+ const breakerText=recommendedBreaker?`Рекомендуется ${recommendedBreaker} А`:'Расчётный ток выше стандартного ряда до 4000 А';
+ const recommended=lay==='pipe'?null:(!groupingUnverified?config.candidate:null);
+ const pipeCandidate=lay==='pipe'&&!groupingUnverified?config.candidate:null;
+ const displayCandidate=recommended||pipeCandidate||table.find(x=>x.volt)||null;
+ const shownFocus=recommended||pipeCandidate||table.find(x=>x.volt)||null;
+ $('outIz').textContent=shownFocus&&shownFocus.izOne!==null?fmt(shownFocus.izOne,2):'—';
+ $('outDu').textContent=displayCandidate?fmt(displayCandidate.du,3):'—';
+ renderPipe(pipeCandidate?.s||null,lay,par);
+ const focus= recommended||pipeCandidate||displayCandidate;
+ const reserveEl=$('reserveViz');
+ if(reserveEl){
+  if(!focus){
+   reserveEl.innerHTML='<div class="reserve-head"><b>Запас электрических параметров</b><span class="reserve-warn">НЕТ РЕКОМЕНДАЦИИ</span></div><div class="reserve-empty">Не найдено сечение, прошедшее обязательные проверки. Графические показатели не рассчитываются.</div>';
+  }else{
+   const currentPct=focus.load===null?null:focus.load;
+   const voltagePct=lim>0?focus.du/lim*100:null;
+   const currentWidth=Math.max(0,Math.min(100,currentPct??0));
+   const voltageWidth=Math.max(0,Math.min(100,voltagePct??0));
+   const kzPass=doKz?focus.s>=Smin:null;
+   const currentTone=currentPct===null?'pending':currentPct>100?'fail':currentPct>=85?'warn':'good';
+   const voltageTone=voltagePct===null?'pending':voltagePct>100?'fail':voltagePct>=85?'warn':'good';
+   const currentText=currentPct===null?'Нет данных':`${fmt(currentPct,1)}%`;
+   const voltageText=voltagePct===null?'Нет данных':`${fmt(voltagePct,1)}%`;
+   const currentReserve=focus.izOne!==null?`${fmt(Math.max(0,focus.izOne-focus.iPerCable),2)} А`:'—';
+   const voltageReserve=`${fmt(Math.max(0,lim-focus.du),3)} п.п.`;
+   const kzLabel=kzPass===null?'Не проводилась':(kzPass?'Проходит':'Не проходит');
+   const kzClass=kzPass===null?'pending':(kzPass?'good':'fail');
+   reserveEl.innerHTML=`<div class="reserve-head"><b>Запас электрических параметров</b><span class="reserve-live">СЕЧЕНИЕ ${focus.s} мм² · ${par} ЛИНИЙ</span></div>
+    <div class="reserve-metric"><div class="reserve-line"><span>Токовая нагрузка</span><strong class="${currentTone}">${currentText}</strong></div>
+     <div class="reserve-track"><i class="${currentTone}" style="width:${currentWidth}%"></i></div>
+     <div class="reserve-detail"><span>${fmt(focus.iPerCable,2)} А — рабочий ток на кабель</span><span>${focus.izOne===null?'—':fmt(focus.izOne,2)+' А — допустимый'}</span></div>
+     <small class="${currentTone}">${currentPct===null?'Токовая проверка не определена':currentPct<=100?'Запас по току: '+currentReserve:'Превышение допустимого тока'}</small>
+    </div>
+    <div class="reserve-metric"><div class="reserve-line"><span>Потеря напряжения</span><strong class="${voltageTone}">${fmt(focus.du,3)}% · ${voltageText}</strong></div>
+     <div class="reserve-track"><i class="${voltageTone}" style="width:${voltageWidth}%"></i></div>
+     <div class="reserve-detail"><span>${fmt(focus.du,3)}% — фактически</span><span>${fmt(lim,2)}% — допустимо</span></div>
+     <small class="${voltageTone}">${voltagePct<=100?'Запас: '+voltageReserve:'Превышение допустимой потери напряжения'}</small>
+    </div>
+    <div class="reserve-kz"><span>Термостойкость при КЗ</span><b class="${kzClass}">${kzLabel}</b>${doKz?`<small>S кабеля ${focus.s} мм² · S минимальное ${fmt(Smin,2)} мм²</small>`:'<small>Нет полного набора исходных данных для проверки</small>'}</div>`;
+  }
+ }
+ const focusIndex=focus?table.findIndex(x=>x.s===focus.s):-1;
+ const visibleRows=focusIndex>=0?table.slice(Math.max(0,focusIndex-2),Math.min(table.length,focusIndex+3)):table;
+ $('rows').innerHTML=visibleRows.map(x=>{
+  const isRecommended=recommended?.s===x.s;
+  const isPipeCandidate=lay==='pipe'&&pipeCandidate?.s===x.s;
+  const label=x.amp===false?'Превышение по току':x.ampUnknown?'Нет токовых данных':x.groupPending?'Коэф. группировки не задан':!x.volt?'Превышение потери напряжения':x.kzOk===false?'Не проходит по термостойкости КЗ':(x.pipePending?(isPipeCandidate?'Проходит по току':'Базовый расчёт'):x.pass?'Все проверки пройдены':'Требуется проверка');
+  const cls=x.pass?'pass':(x.pipePending||x.groupPending||x.kzOk===null)?'pending':'fail';
+  const autoText=breakerText;
+  const state=(ok,unknown=false)=>unknown?'cell-pending':(ok?'cell-good':'cell-bad');
+  const sectionState=x.pass?'cell-good':(x.amp===false||!x.volt||x.kzOk===false?'cell-bad':'cell-pending');
+  const ampState=x.amp===null?'cell-pending':state(x.amp);
+  const loadState=x.load===null?'cell-pending':state(x.amp);
+  const voltageState=state(x.volt);
+  const kzState=doKz?state(x.kzOk):'cell-pending';
+  return `<tr class="${isRecommended||isPipeCandidate?'recommended':''} ${x.amp===false||x.ampUnknown||!x.volt||x.kzOk===false?'blocked':''}">
+   <td class="${sectionState}"><b>${x.s} мм²</b>${isRecommended?' ★':(isPipeCandidate?' ◇':'')}</td>
+   <td class="${ampState}">${fmt(x.iPerCable,2)}</td>
+   <td class="${ampState}">${x.izOne===null?'Нет данных':fmt(x.izOne,2)}</td>
+   <td class="${loadState}">${x.load===null?'н/д':fmt(x.load,1)+'%'}</td>
+   <td class="${voltageState}">${fmt(x.du,2)}%</td>
+   <td class="${kzState}">${doKz?(x.kzOk?'Проходит':'Не проходит'):'Не проводилась'}</td>
+   <td>${x.ikz1s===null?'—':fmt(x.ikz1s,2)+' кА'}</td>
+   <td>${autoText}</td>
+   <td><span class="pill ${cls}">${label}</span></td></tr>`;
+ }).join('');
+ const checks=[
+  ['Рабочая нагрузка',`Iр = ${fmt(I,2)} А`,true],
+  ['Поправка на число нагруженных жил',loaded===4?'4 жилы нагружены: K₄ = 0,93': '3 жилы нагружены: K₄ = 1,00',true],
+  ['Поправка РД 34.20.508, п. 1.5',lay==='pipe'?`Длина участка в трубе ${fmt(pipeLength,1)} м; Kтр = ${fmt(kPipe,2)}${pipeLength>10?' (применён)':' (не применяется: участок не более 10 м)'}`:'Не применяется: прокладка не в трубе',true],
+  ['Группировка по РД 34.20.508, П3.2',(lay==='soil'||lay==='pipe')?(kGroup===null?`Для ${par} кабелей в П3.2 нет строки (таблица охватывает 1–6)`:`${par} каб.; световой просвет ${spacing} мм; Kгр = ${fmt(kGroup,2)}`):'Не применяется: прокладка не в земле',kGroup!==null],
+  ['Базовый допустимый ток',lay==='pipe'?'Показан исходный ток земли до поправок для трубы':$('brand').value==='avbb'&&$('ampSource').value==='manufacturer'?'БыстроКабель · основной источник':$('brand').value==='avbb'?'ГОСТ 31996-2012 · таблица 21 · альтернативный источник':`Табличные данные ГОСТ для выбранной марки`,table.some(x=>x.amp!==null)],
+  ['Падение напряжения',`ΔU ≤ ${lim}%`,table.some(x=>x.volt)],
+  ['Термическая стойкость при КЗ',doKz?`Sмин = ${fmt(Smin,2)} мм²`:'Не проводилась: нет полного набора данных',doKz],
+  ['Предложение по автомату',`${par>parStart?`Число линий автоматически увеличено с ${parStart} до ${par}. `:''}${breakerText} по общему расчётному току ${fmt(I,2)} А; согласование с кабелем не проверяется`,!!recommendedBreaker],
+  ['Способ прокладки',lay==='pipe'?`ПНД: Kтр ${fmt(kPipe,2)}, Kгр ${kGroup===null?'не определён':fmt(kGroup,2)}`:lay==='soil'?`Земля: Kгр ${kGroup===null?'не определён':fmt(kGroup,2)}`:'Воздух: табличный режим',kGroup!==null]
+ ];
+ $('checks').innerHTML=checks.map(([a,d,ok])=>`<div class="check"><b>${a} <span class="pill ${ok?'pass':'pending'}">${ok?'Выполнено':'Не выполнено / не задано'}</span></b><small>${d}</small></div>`).join('');
+ const kzNote=doKz?'Проверка термической стойкости жилы выполнена по адиабатической формуле Sмин=Iкз√t/k; каталоговый Iкз кабеля за 1 с показан отдельно.':partialKz?'Проверка по ТКЗ не проводилась: введён только один из двух параметров (ток КЗ и время отключения). Укажите оба значения для проверки.':'Проверка по ТКЗ не проводилась: исходные данные не введены. Для полной проверки требуется указать ток КЗ и время отключения.';
+ if(lay==='pipe'){
+  $('overall').className='status';
+  $('overall').textContent=pipeCandidate?`Рекомендуется ${par} параллельн${par===1?'ый кабель':'ых кабеля'} сечением ${pipeCandidate.s} мм² каждый. Учтены K₄ = ${fmt(k4,2)}, Kтр = ${fmt(kPipe,2)} и Kгр = ${kGroup===null?'не определён':fmt(kGroup,2)} по РД 34.20.508. Тепловая модель ПНД-трубы отдельно не рассчитывается, поэтому результат по способу прокладки в трубе требует подтверждения проектным решением. ${par>parStart?`Число линий автоматически увеличено с ${parStart} до ${par}. `:''}${breakerText} по общему расчётному току ${fmt(I,2)} А; согласование автомата с кабелем не выполняется. ${kzNote}`:`Подходящее сечение не определено: ни одно из доступных сечений не прошло обязательную проверку по длительно допустимому току и падению напряжения либо не определён коэффициент группировки. Сечение с недостаточным допустимым током не назначается. ${par>parStart?`Число линий автоматически увеличено с ${parStart} до ${par}. `:''}${breakerText} по общему расчётному току ${fmt(I,2)} А; согласование автомата с кабелем не выполняется. ${kzNote}`;
+ } else if(lay!=='pipe'&&$('brand').value==='avbb'&&!table.some(x=>x.amp!==null)){
+  $('overall').className='status bad';$('overall').textContent='Для выбранной марки и способа прокладки нет подтверждённых токовых данных в предоставленном каталоге для рассматриваемых сечений. Подбор по току не выполняется; используйте сечения из диапазона 10, 16, 35, 50, 70, 95, 120, 150, 185 или 240 мм² либо предоставьте недостающие данные.';
+ } else if(groupingUnverified){
+  $('overall').className='status';
+  $('overall').textContent=`Для нескольких параллельных кабелей/труб точный нормативный коэффициент группировки D1/D2 пока не подключён; автоматическая рекомендация заблокирована. ${kzNote}`;
+ } else if(recommended){
+  $('overall').className='status '+(doKz?'ok':'');
+  $('overall').textContent=`Рекомендуется ${par} параллельн${par===1?'ый кабель':'ых кабеля'} АВБбШв сечением ${recommended.s} мм² каждый. ${breakerText} по общему расчётному току ${fmt(I,2)} А. Это предварительное предложение номинала по нагрузке, а не проверка согласования автомата с кабелем. Отключающую способность, характеристику срабатывания и защиту от перегрузки/КЗ необходимо проверить отдельно при проектировании. ${kzNote}`;
+ } else {
+  $('overall').className='status bad';
+  $('overall').textContent=`В заданном диапазоне нет сечения, проходящего все введённые проверки. Увеличьте сечение или число параллельных кабелей и проверьте исходные условия. ${kzNote}`;
+ }
+}
+$('calc').onclick=calculate;document.querySelectorAll('input,select').forEach(el=>el.addEventListener('change',()=>{if($('rows').children.length>1)calculate()}));renderSourceCompare();calculate();
+</script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelectorAll('.input-panel .field').forEach(field=>{
+  const hint=Array.from(field.children).find(el=>el.classList && el.classList.contains('hint'));
+  const label=Array.from(field.children).find(el=>el.tagName==='LABEL');
+  if(!hint||!label)return;
+  const tip=document.createElement('div');
+  tip.className='hint-popover';
+  tip.textContent=hint.textContent.trim();
+  if(hint.id)tip.id=hint.id+'-popover';
+  const trigger=document.createElement('button');
+  trigger.type='button';
+  trigger.className='hint-trigger';
+  trigger.textContent='i';
+  trigger.setAttribute('aria-label','Показать пояснение');
+  trigger.setAttribute('aria-expanded','false');
+  if(tip.id)trigger.setAttribute('aria-controls',tip.id);
+  label.appendChild(trigger);
+  field.appendChild(tip);
+  trigger.addEventListener('click',()=>{
+   const open=field.classList.toggle('hint-open');
+   trigger.setAttribute('aria-expanded',String(open));
+  });
+  document.addEventListener('click',event=>{
+   if(!field.contains(event.target)){
+    field.classList.remove('hint-open');
+    trigger.setAttribute('aria-expanded','false');
+   }
+  });
+ });
+});
+</script>
+
+<script>
+/* Передача вертикальной прокрутки из KL04 iframe во внешний контейнер приложения */
+(function(){
+  document.addEventListener('wheel',function(event){
+    if(window.parent === window) return;
+    if(event.ctrlKey) return;
+    const target=event.target instanceof Element ? event.target : null;
+    const localScroller=target && target.closest('.tablewrap,[data-wheel-scroll]');
+    if(localScroller){
+      const style=getComputedStyle(localScroller);
+      const canY=/(auto|scroll)/.test(style.overflowY) && localScroller.scrollHeight>localScroller.clientHeight+1;
+      const canX=/(auto|scroll)/.test(style.overflowX) && localScroller.scrollWidth>localScroller.clientWidth+1;
+      const moveY=event.deltaY<0 ? localScroller.scrollTop>0 : localScroller.scrollTop+localScroller.clientHeight<localScroller.scrollHeight-1;
+      const moveX=event.deltaX<0 ? localScroller.scrollLeft>0 : localScroller.scrollLeft+localScroller.clientWidth<localScroller.scrollWidth-1;
+      if((event.deltaY && canY && moveY)||(event.deltaX && canX && moveX)) return;
+    }
+    if(!event.deltaY && !event.deltaX) return;
+    event.preventDefault();
+    const factor=event.deltaMode===1?16:(event.deltaMode===2?window.innerHeight:1);
+    try{parent.postMessage({type:'cablepro-kl04-wheel',deltaY:event.deltaY*factor,deltaX:event.deltaX*factor},location.origin);}catch(e){}
+  },{passive:false});
+})();
+</script>
+<script>
+(function(){
+  function reportHeight(){
+    try { parent.postMessage({type:'cablepro-kl04-height',height:document.documentElement.scrollHeight},location.origin); } catch(e) {}
+  }
+  window.addEventListener('load',reportHeight);
+  window.addEventListener('resize',reportHeight);
+  if(window.ResizeObserver){new ResizeObserver(reportHeight).observe(document.documentElement);}
+  setTimeout(reportHeight,300); setTimeout(reportHeight,1000);
+})();
+</script>
+</body></html>
