@@ -835,10 +835,10 @@ button,.btn,.export-btn{min-height:44px}
   .electrical-layout{grid-template-columns:minmax(0,1.1fr) minmax(280px,1fr)}
 }
 
-</style>
+\n/* Export actions in the page header */\n.top .top-export-actions{width:min(430px,48%);margin:0;flex:0 1 430px}\n.top .top-export-actions .export-btn{min-height:62px;padding:12px 14px}\n@media(max-width:700px){.top{flex-wrap:wrap;align-items:flex-start;gap:12px}.top .top-export-actions{width:100%;max-width:430px;margin-left:auto;flex-basis:100%}}\n@media(max-width:520px){.top .top-export-actions{max-width:none}.top .top-export-actions .export-btn{min-height:48px}}\n</style>
 </head>
 <body><main class="wrap">
-<header class="top"><div><div class="eyebrow">КабельПро PRO · инженерный модуль</div><div class="title">Расчёт КЛ 0,4 кВ</div></div></header>
+<header class="top"><div><div class="eyebrow">КабельПро PRO · инженерный модуль</div><div class="title">Расчёт КЛ 0,4 кВ</div></div><div class="export-actions top-export-actions"><button type="button" class="btn export-btn" id="exportWord">Скачать технический отчёт Word</button><button type="button" class="btn export-btn secondary" id="exportPdf">Скачать технический отчёт PDF</button></div></header>
 <div class="grid">
 <section class="panel input-panel" id="inputPanel"><h2>01 · Исходные данные</h2><div class="fields">
 <div class="field full"><label>Марка кабеля</label><select id="brand"><option value="vvg">ВВГ · медь · ПВХ</option><option value="vvng">ВВГнг · медь · ПВХ</option><option value="avvg">АВВГ · алюминий · ПВХ</option><option value="avbb" selected>АВБбШв · алюминий · ПВХ · броня</option></select></div>
@@ -869,7 +869,7 @@ button,.btn,.export-btn{min-height:44px}
 </div>
 <div class="field rare-source"><label>Источник допустимых токов</label><select id="ampSource"><option value="manufacturer" selected>БыстроКабель · основной источник для АВБбШв 4×S</option><option value="gost">ГОСТ 31996-2012 · таблица 21 · альтернативный расчёт</option></select><div class="hint" id="ampSourceHint">Основной режим. Для отсутствующих в каталоге сечений ток не интерполируется.</div></div>
 </details>
-<button class="btn" id="calc">Выполнить расчёт</button><div class="export-actions"><button type="button" class="btn export-btn" id="exportWord">Скачать технический отчёт Word</button><button type="button" class="btn export-btn secondary" id="exportPdf">Скачать технический отчёт PDF</button></div><div class="foot">Отображение округляется до 3 знаков. Внутренние вычисления выполняются с полной точностью.</div></div>
+<button class="btn" id="calc">Выполнить расчёт</button><div class="foot">Отображение округляется до 3 знаков. Внутренние вычисления выполняются с полной точностью.</div></div>
 </section>
 <section class="results" id="resultsPanel">
 <div class="panel electrical-panel" id="electricalPanel"><h2>03 · Электрические параметры</h2><div class="electrical-layout"><div class="stats"><div class="stat"><small>Расчётный ток</small><div class="stat-value"><strong id="outI">—</strong><span>А</span></div></div><div class="stat"><small>Базовый ток выбранного сечения</small><div class="stat-value"><strong id="outIz">—</strong><span>А</span></div><small>До поправок условий прокладки</small></div><div class="stat"><small>Потеря напряжения</small><div class="stat-value"><strong id="outDu">—</strong><span>%</span></div></div><div class="stat"><small>Минимум по КЗ</small><div class="stat-value"><strong id="outS">—</strong><span id="outSK">мм²</span></div><small>При вводе данных КЗ</small></div></div><div id="reserveViz" class="reserve-viz"><div class="reserve-head"><b>Запас электрических параметров</b><span>ОЖИДАНИЕ РАСЧЁТА</span></div><div class="reserve-empty">Выполните расчёт — здесь появятся графики загрузки кабеля, потери напряжения и проверки КЗ.</div></div></div><div id="overall" class="status" style="margin-top:12px">Заполните исходные данные и выполните расчёт.</div></div>
