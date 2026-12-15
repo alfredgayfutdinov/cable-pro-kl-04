@@ -894,7 +894,7 @@ function renderSourceCompare(){
  $('sourceCompare').innerHTML=rows.map(s=>{const d=AVBB_4C_BYSTROKABEL[s],i=SECS.indexOf(s);return `<tr><td>${s}</td><td>${d.air}</td><td>${d.soil}</td><td>${GOST21_AL.air[i]}</td><td>${GOST21_AL.soil[i]}</td></tr>`}).join('');
 }
 function calculate(){
- const b=brand(),mat=b.mat,V=num('voltage'),L=num('length'),cos=num('cos'),parStart=num('parallel'),loaded=num('loaded'),lim=num('limit'),lay=$('lay').value,one=V<300;
+ const b=brand(),mat=b.mat,V=num('voltage'),L=num('length'),cos=num('cos'),parSelected=num('parallel'),parLastAuto=Number($('parallel').dataset.lastAuto||0),parStart=(parLastAuto&&parSelected===parLastAuto)?1:parSelected,loaded=num('loaded'),lim=num('limit'),lay=$('lay').value,one=V<300;
  const IkzRaw=$('ikz').value.trim(), timeRaw=$('time').value.trim();
  const hasIkz=IkzRaw!==''&&Number(IkzRaw)>0, hasTime=timeRaw!==''&&Number(timeRaw)>0;
  const doKz=hasIkz&&hasTime, partialKz=(hasIkz!==hasTime);
@@ -942,7 +942,7 @@ function calculate(){
  // If a valid configuration is found, make the actual displayed inputs and all
  // downstream calculations use that same number of parallel cable lines.
  let par=chosen?chosen.n:parStart;
- if(chosen&&Number($('parallel').value)!==par){$('parallel').value=String(par);}
+ if(chosen){$('parallel').value=String(par);$('parallel').dataset.lastAuto=String(par);}else{$('parallel').dataset.lastAuto='';}
  const config=evaluateConfiguration(par);
  const kGroup=config.kGroup,groupingUnverified=config.groupingUnverified,table=config.rows;
  const breakerSeries=[6,10,13,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3200,4000];
