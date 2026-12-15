@@ -879,6 +879,7 @@ function renderSourceCompare(){
  $('sourceCompare').innerHTML=rows.map(s=>{const d=AVBB_4C_BYSTROKABEL[s],i=SECS.indexOf(s);return `<tr><td>${s}</td><td>${d.air}</td><td>${d.soil}</td><td>${GOST21_AL.air[i]}</td><td>${GOST21_AL.soil[i]}</td></tr>`}).join('');
 }
 function calculate(){
+ window.__cableReportState=null;
  const b=brand(),mat=b.mat,V=num('voltage'),L=num('length'),cos=num('cos'),parSelected=num('parallel'),parLastAuto=Number($('parallel').dataset.lastAuto||0),parStart=(parLastAuto&&parSelected===parLastAuto)?1:parSelected,loaded=num('loaded'),lim=num('limit'),lay=$('lay').value,one=V<300;
  const IkzRaw=$('ikz').value.trim(), timeRaw=$('time').value.trim();
  const hasIkz=IkzRaw!==''&&Number(IkzRaw)>0, hasTime=timeRaw!==''&&Number(timeRaw)>0;
