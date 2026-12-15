@@ -1044,7 +1044,7 @@ function calculate(){
 function reportEscape(value){
  return String(value===undefined||value===null?'—':value).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});
 }
-function reportNumber(value,digits){return Number.isFinite(Number(value))?Number(value).toFixed(digits===undefined?2:digits):'—';}
+function reportNumber(value,digits){if(value===null||value===undefined||value===''||value==='—')return '—';return Number.isFinite(Number(value))?Number(value).toFixed(digits===undefined?2:digits):'—';}
 function reportSnapshot(){
  const st=window.__cableReportState;
  if(!st||!st.rows||!st.rows.length||!$('overall').textContent||$('overall').textContent.indexOf('Заполните исходные')===0) throw new Error('Сначала выполните расчёт. Экспорт не запускает повторный расчёт.');
@@ -1073,7 +1073,7 @@ function reportFormulaHtml(st){
  block('5.1','Определение расчётного тока',currentFormula,'P — активная мощность, кВт; U — напряжение, В; cos φ — коэффициент мощности; Iзад — заданный ток.',currentSub,'Iр = '+reportNumber(st.current)+' А','Расчётная зависимость, реализованная в калькуляторе.');
  block('5.2','Определение sin φ','sin φ = √(1 − cos² φ)','cos φ — коэффициент мощности.', 'sin φ = √(1 − '+st.cos+'²)', 'sin φ = '+reportNumber(st.sin,4),'Используется в расчёте падения напряжения.');
  const coeff='K₄ = '+st.k4.toFixed(2)+'; Kгр = '+(st.kGroup===null?'не определён':st.kGroup.toFixed(2))+'; Kтр = '+st.kPipe.toFixed(2);
- const source=st.ampSource==='manufacturer'?'Каталог БыстроКабель, данные для АВБбШв 4×S.':'ГОСТ 31996-2012, таблица 21 (для АВБбШв — альтернативная отдельная база).';
+ const source=st.brandKey==='avbb'?(st.ampSource==='manufacturer'?'Каталог БыстроКабель, данные для АВБбШв 4×S.':'ГОСТ 31996-2012, таблица 21 (альтернативная отдельная база).'):'ГОСТ 31996-2012, токовые таблицы для выбранного типа кабеля.';
  if(focus){
   block('5.3','Длительно допустимый ток кабеля','Iдоп = Iтабл × K₄ × Kгр × Kтр','Iтабл — табличный ток; K₄ — коэффициент числа нагруженных жил; Kгр — коэффициент группировки; Kтр — коэффициент участка в трубе.', 'Iдоп = '+reportNumber(focus.izBase)+' × '+st.k4.toFixed(2)+' × '+(st.kGroup===null?'не определён':st.kGroup.toFixed(2))+' × '+st.kPipe.toFixed(2), 'Iдоп на один кабель = '+reportNumber(focus.izOne)+' А; число параллельных кабелей = '+st.parallel+'.',source+(st.lay==='pipe'?' Тепловая модель ПНД отдельно не применяется.':''));
   const r=RX[focus.s],r20=r?r[st.mat==='Cu'?0:1]:null,x=r?r[2]:null;
@@ -1107,7 +1107,7 @@ function reportBuildHtml(st){
   table+='<tr class="'+(x.s===st.recommendedSection?'recommended':'')+'"><td>'+esc(section+(x.s===st.recommendedSection?' ★':''))+'</td><td>'+esc(reportNumber(x.iPerCable))+'</td><td>'+esc(reportNumber(x.izOne))+'</td><td>'+esc(x.load===null?'н/д':reportNumber(x.load,1))+'</td><td>'+esc(reportNumber(x.du,3))+'</td><td>'+esc(kz)+'</td><td>'+esc(x.ikz1s===null?'—':reportNumber(x.ikz1s)+' кА')+'</td><td>'+esc(x.pMax===null?'—':reportNumber(x.pMax,1))+'</td><td>Аппарат защиты</td><td>'+esc(label)+'</td></tr>';
  });
  table+='</tbody></table>';
- const checkRows=st.checks.map(function(c){return '<tr><td>'+esc(c[0])+'</td><td>'+esc(c[1])+'</td><td>'+esc(c[2]?'Выполнено':'Не выполнено / не задано')+'</td></tr>';}).join('');
+ const checkRows=st.checks.filter(function(c){return c[0]!=='Предложение по автомату';}).map(function(c){return '<tr><td>'+esc(c[0])+'</td><td>'+esc(c[1])+'</td><td>'+esc(c[2]?'Выполнено':'Не выполнено / не задано')+'</td></tr>';}).join('');
  const diagram='<div class="diagram"><div class="node">Источник<br>питания<br><small>'+esc(st.voltage)+' В</small></div><div class="arrow">→</div><div class="node">Аппарат<br>защиты</div><div class="arrow">→</div><div class="node cable-node">Кабельная линия<br><small>'+esc(st.brandName)+' · '+esc(st.parallel>1?st.parallel+'×':'')+'4×'+(st.recommendedSection||'—')+' мм²</small><br><small>L = '+esc(st.length)+' м</small></div><div class="arrow">→</div><div class="node">Нагрузка<br><small>Iр = '+esc(reportNumber(st.current))+' А</small></div></div>';
  const schemeDetails='<p><b>Параметры линии:</b> U = '+esc(st.voltage)+' В; Iр = '+esc(reportNumber(st.current))+' А; L = '+esc(st.length)+' м; кабель '+esc(st.brandName)+'; число параллельных кабелей — '+esc(st.parallel)+'.</p>';
  const kzNote=st.hasIkz?'Термическая стойкость проверена по введённым значениям.':'Проверка термической стойкости при КЗ не проводилась: '+(st.partialKz?'введён только один из двух обязательных параметров — ток КЗ или время отключения.':'не заданы ток КЗ и время отключения.');
@@ -1216,11 +1216,12 @@ async function exportWordReport(){
   const rows=st.rows.map(function(x){
    const label=x.amp===false?'Превышение по току':x.ampUnknown?'Нет токовых данных':x.groupPending?'Kгр не задан':!x.volt?'Превышение ΔU':x.kzOk===false?'Не проходит по КЗ':x.pipePending?'Требует подтверждения по ПНД':x.pass?'Все проверки пройдены':'Требуется проверка';
    const row=[(st.parallel>1?st.parallel+'×':'')+'4×'+x.s+' мм²',reportNumber(x.iPerCable),reportNumber(x.izOne),x.load===null?'н/д':reportNumber(x.load,1),reportNumber(x.du,3),st.hasIkz?(x.kzOk?'Проходит':'Не проходит'):'Не проводилась',x.ikz1s===null?'—':reportNumber(x.ikz1s)+' кА',x.pMax===null?'—':reportNumber(x.pMax,1),'Аппарат защиты',label];
+   if(x.s===st.recommendedSection)row._recommended=true;
    return row;
   });
   children.push(makeTable(headers,rows,[1250,1150,1150,850,700,1050,950,800,1100,1500]));
   children.push(heading('7. Контрольные проверки'));
-  children.push(makeTable(['Проверка','Результат / основание','Статус'],st.checks.map(function(c){return [c[0],c[1],c[2]?'Выполнено':'Не выполнено / не задано'];}),[2200,5800,2000]));
+  children.push(makeTable(['Проверка','Результат / основание','Статус'],st.checks.filter(function(c){return c[0]!=='Предложение по автомату';}).map(function(c){return [c[0],c[1],c[2]?'Выполнено':'Не выполнено / не задано'];}),[2200,5800,2000]));
   children.push(heading('8. Итоговое техническое заключение'));
   children.push(para(st.overallText,{shading:{fill:'F1F4F5'},indent:{left:180}}));
   children.push(para(st.hasIkz?'Проверка термической стойкости выполнена по введённым значениям.':'Проверка термической стойкости при КЗ не проводилась: '+(st.partialKz?'введён только один из двух обязательных параметров.':'не заданы ток КЗ и время отключения.')));
