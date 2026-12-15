@@ -1028,36 +1028,215 @@ function calculate(){
   $('overall').className='status bad';
   $('overall').textContent=`В заданном диапазоне нет сечения, проходящего все введённые проверки. Увеличьте сечение или число параллельных кабелей и проверьте исходные условия. ${kzNote}`;
  }
+
+ window.__cableReportState={
+  brandName:brand().name,brandKey:$('brand').value,mat:mat,voltage:V,onePhase:one,loadMode:$('loadmode').value,loadValue:num('load'),length:L,cos:cos,
+  loaded:loaded,parallel:par,parallelStart:parStart,limit:lim,lay:lay,layName:$('lay').selectedOptions[0].text,
+  spacing:spacing,pipeLength:pipeLength,k4:k4,kGroup:kGroup,kPipe:kPipe,groupingUnverified:groupingUnverified,
+  ampSource:$('ampSource').value,ampSourceName:$('ampSource').selectedOptions[0].text,
+  current:I,sin:sin,resistanceTemp:70,hasIkz:doKz,partialKz:partialKz,ikz:Ikz,time:t,smin:Smin,
+  recommendedSection:recommended?recommended.s:(pipeCandidate?pipeCandidate.s:null),recommendedCount:par,
+  breakerText:breakerText,overallText:$('overall').textContent,checks:checks,
+  rows:table.map(x=>({s:x.s,izBase:getAmpacity(x.s,mat,lay),izOne:x.izOne,iPerCable:x.iPerCable,load:x.load,du:x.du,pass:x.pass,amp:x.amp,ampUnknown:x.ampUnknown,ikz1s:x.ikz1s,volt:x.volt,kzOk:x.kzOk,pipePending:x.pipePending,groupPending:x.groupPending,pMax:x.izOne===null||groupingUnverified?null:Math.min(x.izOne*par,x.du>0?I*lim/x.du:Infinity)*(one?V:Math.sqrt(3)*V)*cos/1000}))
+ };
 }
 
-function buildReportHtml(){
- const v=id=>{const e=$(id);return e?(e.selectedOptions&&e.selectedOptions[0]?e.selectedOptions[0].text:e.value)||'—':'—'};
- const esc=x=>String(x??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const P=num('load'),U=num('voltage'),L=num('length'),c=num('cos'),I=$('outI').textContent,loadMode=$('loadmode').value,three=U>=300;
- const currentFormula=three?'I = P / (√3 × U × cos φ)':'I = P / (U × cos φ)';
- const currentSub=loadMode==='P'?(three?'I = '+(P*1000).toFixed(2)+' / (1,732 × '+U+' × '+c+')':'I = '+(P*1000).toFixed(2)+' / ('+U+' × '+c+')'):'I = '+P+' А (задано непосредственно)';
- const sin=Math.sqrt(Math.max(0,1-c*c));
- const selected=$('rows').querySelector('tr.recommended')||$('rows').querySelector('tr');
- const section=selected&&selected.cells[0]?selected.cells[0].innerText:'Не определено';
- const pmax=selected&&selected.cells[7]?selected.cells[7].innerText:'—';
- const table=$('rows').outerHTML,checks=$('checks').innerHTML;
- const kz=$('ikz').value,t=$('time').value,hasKz=kz!==''&&t!=='';
- const k=$('brand').value==='vvg'||$('brand').value==='vvng'?115:76;
- const smin=hasKz?(Number(kz)*1000*Math.sqrt(Number(t))/k).toFixed(2):'не рассчитывается — нет полного набора данных';
- const formulas=[
- ['Рабочий ток',currentFormula,currentSub,'I = '+I+' А'],
- ['Синус угла сдвига фаз','sin φ = √(1 − cos² φ)','sin φ = √(1 − '+c+'²)','sin φ = '+sin.toFixed(4)],
- ['Потеря напряжения','ΔU = (√3 × I × L × (R cos φ + X sin φ) / U) × 100 %','L = '+L+' м; U = '+U+' В; I = '+I+' А; cos φ = '+c,'Фактическое ΔU для выбранного варианта: '+$('outDu').textContent+' %'],
- ['Термическая стойкость при КЗ','Smin = Iкз × √t / k',hasKz?'Smin = '+(Number(kz)*1000)+' × √'+t+' / '+k:'Не выполнено: не введены ток КЗ и время отключения','Smin = '+smin+(hasKz?' мм²':'')]
- ];
- let formulaHtml='';
- formulas.forEach((f,i)=>{formulaHtml+='<h3>'+(i+1)+'. '+esc(f[0])+'</h3><div class="formula"><b>Формула:</b><br>'+esc(f[1])+'<br><b>Подстановка:</b><br>'+esc(f[2])+'<br><b>Результат:</b><br>'+esc(f[3])+'</div>';});
- const inputRows=[['Марка кабеля',v('brand')],['Напряжение',U+' В'],['Режим нагрузки',loadMode==='P'?'Активная мощность':'Заданный ток'],['Нагрузка',P+(loadMode==='P'?' кВт':' А')],['Длина линии',L+' м'],['cos φ',c],['Нагруженные жилы',v('loaded')],['Параллельные линии',v('parallel')],['Допустимая потеря напряжения',num('limit')+' %'],['Способ прокладки',v('lay')],['Ток КЗ',$('ikz').value||'Не задан'],['Время отключения',$('time').value||'Не задан']];
- let rows='';inputRows.forEach(x=>rows+='<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td></tr>');
- return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Технический отчёт КЛ 0,4 кВ</title><style>body{font:11pt Arial;color:#202428;line-height:1.45}h1{text-align:center;margin:65px 0 25px;font-size:22pt}h2{font-size:15pt;border-bottom:1px solid #9aa3aa;padding-bottom:5px;margin-top:25px}h3{font-size:12pt}.formula{background:#f2f4f5;padding:10px;border-left:3px solid #bd9444;margin:8px 0}table{border-collapse:collapse;width:100%;font-size:8pt;margin:12px 0}th,td{border:1px solid #9aa3aa;padding:6px;text-align:center}th{background:#e8ecef}.page{page-break-before:always}.conclusion{padding:12px;border:1px solid #87939b;background:#f4f6f7}@page{size:A4;margin:18mm}</style></head><body><h1>ТЕХНИЧЕСКИЙ ОТЧЁТ<br>по расчёту кабельной линии 0,4 кВ</h1><p style="text-align:center">Дата формирования: '+new Date().toLocaleDateString('ru-RU')+'</p><p style="text-align:center">КабельПро PRO</p><div class="page"><h2>1. Назначение расчёта</h2><p>Отчёт сформирован по результатам расчёта кабельной линии 0,4 кВ. Значения результатов и контрольных проверок перенесены из текущего состояния приложения.</p><h2>2. Исходные данные</h2><table><tr><th>Параметр</th><th>Значение</th></tr>'+rows+'</table><h2>3. Методика и расчётные формулы</h2><p>Для трёхфазной сети используется выражение с √3; для однофазной сети — без √3. Применяются табличные токи и поправочные коэффициенты, реализованные в калькуляторе.</p>'+formulaHtml+'<h2>4. Результаты подбора сечения</h2><p><b>Расчётный ток:</b> '+esc(I)+' А. <b>Выбранное обозначение:</b> '+esc(section)+'. <b>Pmax:</b> '+esc(pmax)+' кВт.</p>'+table+'<h2>5. Контрольные проверки</h2>'+checks+'<h2>6. Заключение</h2><div class="conclusion">'+esc($('overall').textContent)+'<p>Проверки, для которых отсутствуют исходные данные, не считаются выполненными. При прокладке в ПНД тепловой режим трубы требует отдельного проектного подтверждения. Рекомендуемый автомат является предварительным предложением и требует отдельного согласования с кабелем и системой защиты.</p></div><h2>7. Нормативные и методические ограничения</h2><ul><li>Токовые значения берутся из выбранной базы: БыстроКабель либо ГОСТ 31996-2012, таблица 21.</li><li>K₄ = 0,93 для четырёх нагруженных жил; K₄ = 1,00 для трёх нагруженных жил.</li><li>Коэффициенты группировки — РД 34.20.508, приложение 3, таблица П3.2.</li><li>Для участка в трубе длиной более 10 м применяется Kтр = 0,88 согласно реализации приложения.</li><li>Pmax не включает проверку термической стойкости при КЗ.</li></ul><p><i>Отчёт сформирован автоматически. Перед включением в проектную документацию требуется инженерная проверка исходных данных, применимости нормативных положений и результатов.</i></p></div></body></html>';
+function reportEscape(value){
+ return String(value===undefined||value===null?'—':value).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});
 }
-$('exportWord').onclick=()=>{const html=buildReportHtml();const blob=new Blob(['\ufeff',html],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Технический_отчет_КЛ_0.4кВ.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);};
-$('exportPdf').onclick=()=>{const w=window.open('','_blank');if(!w){alert('Разрешите всплывающие окна для формирования PDF.');return;}w.document.open();w.document.write(buildReportHtml());w.document.close();w.onload=()=>{w.focus();w.print();};};
+function reportNumber(value,digits){return Number.isFinite(Number(value))?Number(value).toFixed(digits===undefined?2:digits):'—';}
+function reportSnapshot(){
+ const st=window.__cableReportState;
+ if(!st||!st.rows||!st.rows.length||!$('overall').textContent||$('overall').textContent.indexOf('Заполните исходные')===0) throw new Error('Сначала выполните расчёт. Экспорт не запускает повторный расчёт.');
+ return st;
+}
+function reportInputRows(st){
+ const rows=[
+  ['Электрические параметры',[['Напряжение сети',st.voltage+' В'],['Фазность',st.onePhase?'Однофазная':'Трёхфазная'],['Коэффициент мощности cos φ',st.cos]]],
+  ['Параметры нагрузки',[[st.loadMode==='P'?'Активная мощность':'Заданный ток',st.loadValue+(st.loadMode==='P'?' кВт':' А')],['Расчётный ток',reportNumber(st.current)+' А']]],
+  ['Параметры кабельной линии',[['Марка кабеля',st.brandName],['Длина линии',st.length+' м'],['Количество параллельных кабелей',st.parallel],['Нагруженные жилы',st.loaded+' из 4'],['Допустимая потеря напряжения',st.limit+' %']]],
+  ['Условия прокладки',[['Способ прокладки',st.layName],['Расстояние между кабелями/трубами',st.spacing+' мм'],['Длина участка в трубе',st.lay==='pipe'?st.pipeLength+' м':'Не применяется'],['Источник допустимых токов',st.ampSourceName]]],
+  ['Параметры защитного аппарата',[['Обозначение на схеме','Аппарат защиты'],['Номинал','В отчёте не приводится согласно принятому формату']]]
+ ];
+ return rows;
+}
+function reportFormulaHtml(st){
+ const sqrt=st.onePhase?'':'√3 × ';
+ const currentFormula=st.loadMode==='P'?'Iр = P / ('+sqrt+'U × cos φ)':'Iр = Iзад';
+ const currentSub=st.loadMode==='P'?'Iр = '+(st.loadValue*1000).toFixed(2)+' / ('+(st.onePhase?'': '1,732 × ')+st.voltage+' × '+st.cos+')':'Iр = '+st.loadValue+' А';
+ const sinSub='sin φ = √(1 − '+st.cos+'²) = '+reportNumber(st.sin,4);
+ const focus=st.rows.find(function(x){return x.s===st.recommendedSection;})||null;
+ let html='';
+ function block(n,title,formula,defs,sub,result,source){
+  html+='<h3>'+n+'. '+reportEscape(title)+'</h3><div class="formula"><b>Назначение:</b> '+reportEscape(title)+'.<br><b>Общая формула:</b> '+reportEscape(formula)+'<br><b>Обозначения:</b> '+reportEscape(defs)+'<br><b>Подстановка:</b> '+reportEscape(sub)+'<br><b>Результат:</b> '+reportEscape(result)+(source?'<br><b>Основание:</b> '+reportEscape(source):'')+'</div>';
+ }
+ block('5.1','Определение расчётного тока',currentFormula,'P — активная мощность, кВт; U — напряжение, В; cos φ — коэффициент мощности; Iзад — заданный ток.',currentSub,'Iр = '+reportNumber(st.current)+' А','Расчётная зависимость, реализованная в калькуляторе.');
+ block('5.2','Определение sin φ','sin φ = √(1 − cos² φ)','cos φ — коэффициент мощности.', 'sin φ = √(1 − '+st.cos+'²)', 'sin φ = '+reportNumber(st.sin,4),'Используется в расчёте падения напряжения.');
+ const coeff='K₄ = '+st.k4.toFixed(2)+'; Kгр = '+(st.kGroup===null?'не определён':st.kGroup.toFixed(2))+'; Kтр = '+st.kPipe.toFixed(2);
+ const source=st.ampSource==='manufacturer'?'Каталог БыстроКабель, данные для АВБбШв 4×S.':'ГОСТ 31996-2012, таблица 21 (для АВБбШв — альтернативная отдельная база).';
+ if(focus){
+  block('5.3','Длительно допустимый ток кабеля','Iдоп = Iтабл × K₄ × Kгр × Kтр','Iтабл — табличный ток; K₄ — коэффициент числа нагруженных жил; Kгр — коэффициент группировки; Kтр — коэффициент участка в трубе.', 'Iдоп = '+reportNumber(focus.izBase)+' × '+st.k4.toFixed(2)+' × '+(st.kGroup===null?'не определён':st.kGroup.toFixed(2))+' × '+st.kPipe.toFixed(2), 'Iдоп на один кабель = '+reportNumber(focus.izOne)+' А; число параллельных кабелей = '+st.parallel+'.',source+(st.lay==='pipe'?' Тепловая модель ПНД отдельно не применяется.':''));
+  const r=RX[focus.s],r20=r?r[st.mat==='Cu'?0:1]:null,x=r?r[2]:null;
+  const r70=r20===null?null:r20*(1+(st.mat==='Cu'?0.00393:0.00403)*(70-20));
+  const duFormula='ΔU = ((m × I × L/1000 × (R₇₀ × cos φ + X × sin φ)) / (n × U)) × 100 %';
+  const m=st.onePhase?'2':'√3';
+  const duSub='ΔU = (('+m+' × '+reportNumber(st.current)+' × '+st.length+'/1000 × ('+(r70===null?'R₇₀':r70.toFixed(4))+' × '+st.cos+' + '+(x===null?'X':x.toFixed(3))+' × '+reportNumber(st.sin,4)+')) / ('+st.parallel+' × '+st.voltage+')) × 100 %';
+  block('5.4','Проверка потери напряжения',duFormula,'m = 2 для однофазной сети или √3 для трёхфазной; I — расчётный ток, А; L — длина, м; R₇₀ — активное сопротивление при 70 °C, Ом/км; X — реактивное сопротивление, Ом/км; n — число параллельных кабелей; U — напряжение, В.',duSub,'Для выбранного сечения '+focus.s+' мм²: ΔU = '+reportNumber(focus.du,3)+' % при допустимом значении '+st.limit+' %.','Сопротивления R20 и X — справочные значения, используемые программой; R пересчитано на 70 °C.');
+ } else {
+  block('5.3','Длительно допустимый ток кабеля','Iдоп = Iтабл × K₄ × Kгр × Kтр','Iтабл — табличный ток; K₄, Kгр, Kтр — поправочные коэффициенты.','Подстановка для рекомендуемого сечения невозможна: оно не определено.','Подбор не подтверждён.',source);
+  block('5.4','Проверка потери напряжения','ΔU = ((m × I × L/1000 × (R cos φ + X sin φ)) / (n × U)) × 100 %','m = 2 для однофазной или √3 для трёхфазной сети.','Для рекомендуемого сечения подстановка не выполняется.','Рекомендуемое сечение не определено.');
+ }
+ const kzFormula='Smin = Iкз × √t / k';
+ const kzSub=st.hasIkz?'Smin = '+(st.ikz*1000).toFixed(2)+' × √'+st.time+' / '+(st.mat==='Cu'?115:76):'Не выполняется: отсутствует полный набор исходных данных — ток КЗ и/или время отключения.';
+ block('5.5','Термическая стойкость при коротком замыкании',kzFormula,'Iкз — ток КЗ, А; t — время отключения, с; k = '+(st.mat==='Cu'?115:76)+' для '+(st.mat==='Cu'?'Cu/PVC':'Al/PVC')+'.',kzSub,st.hasIkz?'Smin = '+reportNumber(st.smin)+' мм²':'Проверка не проводилась. Причина: '+(st.partialKz?'задан только один из двух параметров':'не заданы ток КЗ и время отключения')+'.','Адиабатическая зависимость, принятая в калькуляторе.');
+ if(focus){
+  block('5.6','Максимальная активная мощность','Pmax = min(Iдоп × n; I × ΔUдоп / ΔU) × Uф × cos φ / 1000','Iдоп — допустимый ток одного кабеля с применёнными коэффициентами; n — число кабелей; ΔUдоп — заданный предел; Uф — '+(st.onePhase?'U':'√3 × U')+' в соответствии с алгоритмом приложения.','Расчёт Pmax выполнен отдельно для каждого сечения по токовому ограничению и ограничению потери напряжения.','Для выбранного сечения: '+reportNumber(focus.pMax,2)+' кВт. Проверка КЗ в Pmax не включена.');
+ }
+ return html;
+}
+function reportBuildHtml(st){
+ const esc=reportEscape,inputs=reportInputRows(st);
+ let inputHtml='';
+ inputs.forEach(function(group){inputHtml+='<h3>'+esc(group[0])+'</h3><table class="input-table"><tr><th>Параметр</th><th>Значение</th></tr>'+group[1].map(function(row){return '<tr><td>'+esc(row[0])+'</td><td>'+esc(row[1])+'</td></tr>';}).join('')+'</table>';});
+ const headings=['Сечение','Iраб. на кабель, А','Iдоп. на кабель, А','Загрузка, %','ΔU, %','Проверка КЗ','Iкз кабеля, 1 с','Pmax, кВт','Аппарат защиты','Итог'];
+ let table='<table class="results-table"><thead><tr>'+headings.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>';
+ st.rows.forEach(function(x){
+  const label=x.amp===false?'Превышение по току':x.ampUnknown?'Нет токовых данных':x.groupPending?'Коэффициент группировки не задан':!x.volt?'Превышение потери напряжения':x.kzOk===false?'Не проходит по КЗ':x.pipePending?'Требует подтверждения по ПНД':x.pass?'Все проверки пройдены':'Требуется проверка';
+  const kz=st.hasIkz?(x.kzOk?'Проходит':'Не проходит'):'Не проводилась';
+  const section=(st.parallel>1?st.parallel+'×':'')+'4×'+x.s+' мм²';
+  table+='<tr class="'+(x.s===st.recommendedSection?'recommended':'')+'"><td>'+esc(section+(x.s===st.recommendedSection?' ★':''))+'</td><td>'+esc(reportNumber(x.iPerCable))+'</td><td>'+esc(reportNumber(x.izOne))+'</td><td>'+esc(x.load===null?'н/д':reportNumber(x.load,1))+'</td><td>'+esc(reportNumber(x.du,3))+'</td><td>'+esc(kz)+'</td><td>'+esc(x.ikz1s===null?'—':reportNumber(x.ikz1s)+' кА')+'</td><td>'+esc(x.pMax===null?'—':reportNumber(x.pMax,1))+'</td><td>Аппарат защиты</td><td>'+esc(label)+'</td></tr>';
+ });
+ table+='</tbody></table>';
+ const checkRows=st.checks.map(function(c){return '<tr><td>'+esc(c[0])+'</td><td>'+esc(c[1])+'</td><td>'+esc(c[2]?'Выполнено':'Не выполнено / не задано')+'</td></tr>';}).join('');
+ const diagram='<div class="diagram"><div class="node">Источник<br>питания<br><small>'+esc(st.voltage)+' В</small></div><div class="arrow">→</div><div class="node">Аппарат<br>защиты</div><div class="arrow">→</div><div class="node cable-node">Кабельная линия<br><small>'+esc(st.brandName)+' · '+esc(st.parallel>1?st.parallel+'×':'')+'4×'+(st.recommendedSection||'—')+' мм²</small><br><small>L = '+esc(st.length)+' м</small></div><div class="arrow">→</div><div class="node">Нагрузка<br><small>Iр = '+esc(reportNumber(st.current))+' А</small></div></div>';
+ const schemeDetails='<p><b>Параметры линии:</b> U = '+esc(st.voltage)+' В; Iр = '+esc(reportNumber(st.current))+' А; L = '+esc(st.length)+' м; кабель '+esc(st.brandName)+'; число параллельных кабелей — '+esc(st.parallel)+'.</p>';
+ const kzNote=st.hasIkz?'Термическая стойкость проверена по введённым значениям.':'Проверка термической стойкости при КЗ не проводилась: '+(st.partialKz?'введён только один из двух обязательных параметров — ток КЗ или время отключения.':'не заданы ток КЗ и время отключения.');
+ const conclusions='<p>'+esc(st.overallText)+'</p><p>'+esc(kzNote)+'</p><p>Аппарат защиты показан на однолинейной схеме без номинала. Согласование защитного аппарата с кабелем, характеристика срабатывания и отключающая способность в данном расчёте не подтверждаются.</p>'+(st.lay==='pipe'?'<p>Для прокладки в ПНД тепловая модель трубы не применяется. Результат по длительно допустимому току при таком способе прокладки требует отдельного проектного подтверждения.</p>':'');
+ const date=new Date().toLocaleDateString('ru-RU');
+ const normative='<ul><li>Для АВБбШв основной источник — выбранная база БыстроКабель; альтернативный источник — отдельная база ГОСТ 31996-2012, таблица 21. Источники не смешиваются.</li><li>Для режима четырёх нагруженных жил применяется K₄ = 0,93; для трёх нагруженных жил K₄ = 1,00. Основание, принятое в калькуляторе: примечание к токовым таблицам ГОСТ 31996-2012.</li><li>Коэффициенты группировки: РД 34.20.508, приложение 3, таблица П3.2; табличные значения предусмотрены для 1–6 кабелей и просветов 100, 200 и 300 мм. Экстраполяция не выполняется.</li><li>Для участка кабеля в земле в трубе длиной более 10 м применяется Kтр = 0,88 по п. 1.5 РД 34.20.508.</li><li>Для проверки КЗ используется адиабатическая формула с k = '+(st.mat==='Cu'?'115 для Cu/PVC':'76 для Al/PVC')+'.</li></ul>';
+ return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Технический отчёт — КЛ 0,4 кВ</title><style>'+
+ '@page{size:A4 landscape;margin:15mm;@bottom-center{content:"Страница " counter(page);font:9pt Arial;color:#68727a}}'+
+ 'body{font:10pt Arial,sans-serif;color:#202428;line-height:1.42}h1{font-size:23pt;text-align:center;margin:75px 0 20px;color:#26323a}h2{font-size:15pt;color:#26323a;border-bottom:2px solid #c99e4a;padding-bottom:5px;margin:22px 0 10px;page-break-after:avoid}h3{font-size:11pt;color:#39454d;margin:13px 0 6px;page-break-after:avoid}p{margin:6px 0}.subtitle{text-align:center;color:#59636b}.cover-meta{margin:55px auto;width:70%;border-top:1px solid #aeb6bc;border-bottom:1px solid #aeb6bc;padding:16px}.page-break{break-before:page;page-break-before:always}.formula{background:#f3f5f6;border-left:4px solid #c99e4a;padding:10px 13px;margin:7px 0;break-inside:avoid}.formula b{color:#29353d}.input-table,table{border-collapse:collapse;width:100%;margin:7px 0 12px;font-size:8.5pt}th,td{border:1px solid #aeb7bd;padding:5px 6px;vertical-align:middle}th{background:#e8ecef;color:#27343c;font-weight:bold}.results-table{font-size:7.3pt;table-layout:fixed}.results-table th,.results-table td{padding:5px 3px;text-align:center;overflow-wrap:anywhere}.results-table th:nth-child(1){width:8%}.results-table th:nth-child(2),.results-table th:nth-child(3){width:9%}.results-table th:nth-child(4),.results-table th:nth-child(5){width:7%}.results-table th:nth-child(6){width:9%}.results-table th:nth-child(7){width:8%}.results-table th:nth-child(8){width:7%}.results-table th:nth-child(9){width:9%}.results-table th:nth-child(10){width:17%}.recommended{background:#edf5ee;font-weight:bold}.diagram{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px 0;padding:20px;border:1px solid #aeb7bd;background:#f8f9fa}.node{border:1.5px solid #5b6870;border-radius:4px;padding:13px 10px;min-width:120px;text-align:center;font-weight:bold;background:#fff}.cable-node{border-color:#c99e4a;background:#fffaf0}.node small{font-weight:normal;color:#4f5b62}.arrow{font-size:23px;color:#bd9444}.note{border-left:3px solid #c99e4a;padding:8px 12px;background:#f4f6f7}.toc li{margin:5px 0}.muted{color:#65717a}.footer-note{margin-top:22px;font-size:8.5pt;color:#59636b}ul{padding-left:22px}li{margin:5px 0}'+
+ '</style></head><body>'+
+ '<section><h1>ТЕХНИЧЕСКИЙ ОТЧЁТ<br>по расчёту кабельной линии 0,4 кВ</h1><p class="subtitle">Проектный расчёт и обоснование выбора кабеля</p><div class="cover-meta"><p><b>Кабель:</b> '+esc(st.brandName)+'</p><p><b>Напряжение:</b> '+esc(st.voltage)+' В</p><p><b>Длина линии:</b> '+esc(st.length)+' м</p><p><b>Расчётный ток:</b> '+esc(reportNumber(st.current))+' А</p><p><b>Рекомендуемое сечение:</b> '+esc(st.recommendedSection===null?'не определено':(st.parallel>1?st.parallel+'×':'')+'4×'+st.recommendedSection+' мм²')+'</p><p><b>Дата формирования:</b> '+esc(date)+'</p></div></section>'+
+ '<section class="page-break"><h2>Содержание</h2><ol class="toc"><li>Основание и назначение расчёта</li><li>Исходные данные</li><li>Принятая методика и нормативная база</li><li>Однолинейная схема</li><li>Расчёт электрических параметров</li><li>Полная таблица подбора сечений</li><li>Контрольные проверки</li><li>Итоговое техническое заключение</li></ol>'+
+ '<h2>1. Основание и назначение расчёта</h2><p>Документ содержит расчёт кабельной линии 0,4 кВ, проверку вариантов сечений по расчётным критериям приложения и обоснование результата. Отчёт отражает состояние выполненного расчёта на момент формирования.</p>'+
+ '<h2>2. Исходные данные</h2>'+inputHtml+
+ '<h2>3. Принятая методика и нормативная база</h2><p>Расчёт выполнен по формулам и справочным данным, фактически используемым калькулятором. Для токовых значений применяется выбранная пользователем база без смешения источников. Нормативные ссылки приведены в пределах сведений, заложенных в приложение.</p>'+normative+
+ '<h2>4. Однолинейная схема кабельной линии</h2>'+diagram+schemeDetails+
+ '<h2>5. Расчёт электрических параметров</h2>'+reportFormulaHtml(st)+
+ '<h2>6. Полная таблица подбора сечений</h2><p>В таблицу включены все сечения из расчётного набора приложения. Рекомендуемый вариант выделен янтарно-зелёной заливкой. Для отсутствующих исходных данных или неподтверждённых условий показано соответствующее состояние, а не положительный результат.</p>'+table+
+ '<h2>7. Контрольные проверки</h2><table><tr><th>Проверка</th><th>Результат / основание</th><th>Статус</th></tr>'+checkRows+'</table>'+
+ '<h2>8. Итоговое техническое заключение</h2><div class="note">'+conclusions+'</div>'+
+ '<h2>Нормативные и методические ограничения</h2>'+normative+
+ '<p class="footer-note">Отчёт отражает результаты программного расчёта и не заменяет проверку проектной документации квалифицированным специалистом. Не выполненные проверки не следует трактовать как пройденные.</p></section></body></html>';
+}
+function exportPdfReport(){
+ try{
+  const st=reportSnapshot(),html=reportBuildHtml(st),w=window.open('','_blank');
+  if(!w)throw new Error('Разрешите всплывающие окна для формирования PDF.');
+  w.document.open();w.document.write(html);w.document.close();
+  w.onload=function(){w.focus();setTimeout(function(){w.print();},250);};
+ }catch(e){alert(e.message);}
+}
+function loadDocxLibrary(){
+ return new Promise(function(resolve,reject){
+  if(window.docx){resolve(window.docx);return;}
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+  script.onload=function(){if(window.docx)resolve(window.docx);else reject(new Error('Библиотека DOCX загружена некорректно.'));};
+  script.onerror=function(){reject(new Error('Не удалось загрузить библиотеку DOCX. Проверьте подключение к интернету и повторите попытку.'));};
+  document.head.appendChild(script);
+ });
+}
+async function exportWordReport(){
+ try{
+  const st=reportSnapshot(),lib=await loadDocxLibrary();
+  const D=lib,children=[],border={style:D.BorderStyle.SINGLE,size:1,color:'AEB7BD'};
+  const borders={top:border,bottom:border,left:border,right:border,insideHorizontal:border,insideVertical:border};
+  function para(text,opts){return new D.Paragraph(Object.assign({children:[new D.TextRun(String(text))],spacing:{after:100}},opts||{}));}
+  function heading(text,level){return new D.Paragraph({text:text,heading:level||D.HeadingLevel.HEADING_1,spacing:{before:260,after:120},keepNext:true});}
+  function cell(text,header,fill){return new D.TableCell({children:[new D.Paragraph({children:[new D.TextRun({text:String(text),bold:!!header,color:header?'FFFFFF':'202428',size:header?16:15})],alignment:D.AlignmentType.CENTER,spacing:{before:40,after:40}})],shading:fill?{fill:fill}:header?{fill:'39454D'}:undefined,verticalAlign:D.VerticalAlign.CENTER,margins:{top:55,bottom:55,left:55,right:55}});}
+  function makeTable(headers,rows,widths){
+   const all=[headers].concat(rows);
+   return new D.Table({rows:all.map(function(row){return new D.TableRow({children:row.map(function(v,i){return cell(v,row===headers,row===headers?null:(row._recommended?'EDF5EE':null));}),cantSplit:true});}),width:{size:100,type:D.WidthType.PERCENTAGE},columnWidths:widths,borders:borders,layout:D.TableLayoutType.FIXED});
+  }
+  function formulaBlock(title,formula,definitions,sub,result,source){
+   children.push(heading(title,D.HeadingLevel.HEADING_2));
+   children.push(para('Формула: '+formula,{shading:{fill:'F1F4F5'},indent:{left:180},spacing:{before:60,after:60}}));
+   children.push(para('Обозначения: '+definitions));
+   children.push(para('Подстановка: '+sub));
+   children.push(para('Результат: '+result,{bold:true}));
+   if(source)children.push(para('Основание: '+source,{italics:true}));
+  }
+  children.push(new D.Paragraph({children:[new D.TextRun({text:'ТЕХНИЧЕСКИЙ ОТЧЁТ',bold:true,size:40,color:'26323A'})],alignment:D.AlignmentType.CENTER,spacing:{before:1600,after:220}}));
+  children.push(new D.Paragraph({children:[new D.TextRun({text:'по расчёту кабельной линии 0,4 кВ',size:28,color:'39454D'})],alignment:D.AlignmentType.CENTER,spacing:{after:700}}));
+  [['Кабель',st.brandName],['Напряжение',st.voltage+' В'],['Длина линии',st.length+' м'],['Расчётный ток',reportNumber(st.current)+' А'],['Рекомендуемое сечение',st.recommendedSection===null?'не определено':(st.parallel>1?st.parallel+'×':'')+'4×'+st.recommendedSection+' мм²'],['Дата формирования',new Date().toLocaleDateString('ru-RU')]].forEach(function(r){children.push(para(r[0]+': '+r[1],{alignment:D.AlignmentType.CENTER,spacing:{after:130}}));});
+  children.push(new D.Paragraph({children:[new D.PageBreak()]}));
+  children.push(heading('Содержание'));
+  children.push(new D.TableOfContents('Содержание',{hyperlink:true,headingStyleRange:'1-3'}));
+  children.push(heading('1. Основание и назначение расчёта'));
+  children.push(para('Документ содержит расчёт кабельной линии 0,4 кВ, проверку вариантов сечений по расчётным критериям приложения и обоснование результата. Отчёт отражает состояние выполненного расчёта на момент формирования.'));
+  children.push(heading('2. Исходные данные'));
+  reportInputRows(st).forEach(function(group){children.push(heading(group[0],D.HeadingLevel.HEADING_2));children.push(makeTable(['Параметр','Значение'],group[1]));});
+  children.push(heading('3. Принятая методика и нормативная база'));
+  children.push(para('Расчёт выполнен по формулам и справочным данным, фактически используемым калькулятором. Выбранные токовые источники не смешиваются.'));
+  [
+   'ГОСТ 31996-2012, таблица 21 — альтернативная база токовых значений для АВБбШв; таблицы и значения других марок используются в соответствии с базой приложения.',
+   'K₄ = 0,93 для четырёх нагруженных жил и K₄ = 1,00 для трёх нагруженных жил — согласно принятой в приложении методике.',
+   'РД 34.20.508, приложение 3, таблица П3.2 — коэффициенты группировки для 1–6 кабелей и просветов 100, 200, 300 мм.',
+   'РД 34.20.508, п. 1.5 — Kтр = 0,88 для участка кабеля в земле в трубе длиной более 10 м.',
+   'Адиабатическая проверка КЗ: k = '+(st.mat==='Cu'?'115 для Cu/PVC':'76 для Al/PVC')+'.'
+  ].forEach(function(t){children.push(para('• '+t));});
+  children.push(heading('4. Однолинейная схема кабельной линии'));
+  children.push(makeTable(['Источник питания','→','Аппарат защиты','→','Кабельная линия','→','Нагрузка'],[[
+   st.voltage+' В', '→','Аппарат защиты','→',st.brandName+'\\n'+(st.parallel>1?st.parallel+'×':'')+'4×'+(st.recommendedSection||'—')+' мм²\\nL = '+st.length+' м','→','Iр = '+reportNumber(st.current)+' А'
+  ]]));
+  children.push(para('Параметры линии: U = '+st.voltage+' В; Iр = '+reportNumber(st.current)+' А; L = '+st.length+' м; число параллельных кабелей — '+st.parallel+'.'));
+  children.push(heading('5. Расчёт электрических параметров'));
+  const root=st.onePhase?'':'√3 × ';
+  const cf=st.loadMode==='P'?'Iр = P / ('+root+'U × cos φ)':'Iр = Iзад';
+  const cs=st.loadMode==='P'?'Iр = '+(st.loadValue*1000).toFixed(2)+' / ('+(st.onePhase?'':'1,732 × ')+st.voltage+' × '+st.cos+')':'Iр = '+st.loadValue+' А';
+  formulaBlock('5.1. Определение расчётного тока',cf,'P — активная мощность, кВт; U — напряжение, В; cos φ — коэффициент мощности.',cs,'Iр = '+reportNumber(st.current)+' А','Расчётная зависимость, реализованная в калькуляторе.');
+  formulaBlock('5.2. Определение sin φ','sin φ = √(1 − cos² φ)','cos φ — коэффициент мощности.','sin φ = √(1 − '+st.cos+'²)','sin φ = '+reportNumber(st.sin,4),'Используется в расчёте падения напряжения.');
+  const focus=st.rows.find(function(x){return x.s===st.recommendedSection;});
+  if(focus){
+   formulaBlock('5.3. Длительно допустимый ток','Iдоп = Iтабл × K₄ × Kгр × Kтр','Iтабл — табличный ток; K₄ — число нагруженных жил; Kгр — группировка; Kтр — участок в трубе.', 'Iдоп = '+reportNumber(focus.izBase)+' × '+st.k4.toFixed(2)+' × '+(st.kGroup===null?'не определён':st.kGroup.toFixed(2))+' × '+st.kPipe.toFixed(2),'Iдоп = '+reportNumber(focus.izOne)+' А на кабель.',st.ampSourceName);
+   const rx=RX[focus.s],r20=rx?rx[st.mat==='Cu'?0:1]:null,x=rx?rx[2]:null,r70=r20===null?null:r20*(1+(st.mat==='Cu'?.00393:.00403)*50);
+   formulaBlock('5.4. Проверка потери напряжения','ΔU = ((m × I × L/1000 × (R₇₀ cos φ + X sin φ)) / (n × U)) × 100 %','m = 2 для однофазной или √3 для трёхфазной сети; R₇₀ — активное сопротивление при 70 °C; X — реактивное сопротивление; n — число кабелей.','ΔU = (('+ (st.onePhase?'2':'1,732')+' × '+reportNumber(st.current)+' × '+st.length+'/1000 × ('+(r70===null?'R₇₀':r70.toFixed(4))+' × '+st.cos+' + '+(x===null?'X':x.toFixed(3))+' × '+reportNumber(st.sin,4)+')) / ('+st.parallel+' × '+st.voltage+')) × 100 %','ΔU = '+reportNumber(focus.du,3)+' %; допустимо '+st.limit+' %.','Сопротивления соответствуют справочным данным, используемым приложением.');
+  }else{
+   formulaBlock('5.3. Длительно допустимый ток','Iдоп = Iтабл × K₄ × Kгр × Kтр','Iтабл — табличный ток; K₄, Kгр, Kтр — коэффициенты.','Подстановка для рекомендуемого сечения невозможна.','Рекомендуемое сечение не определено.');
+   formulaBlock('5.4. Потеря напряжения','ΔU = ((m × I × L/1000 × (R cos φ + X sin φ)) / (n × U)) × 100 %','m = 2 или √3 в зависимости от фазности.','Подстановка для рекомендуемого сечения невозможна.','Рекомендуемое сечение не определено.');
+  }
+  formulaBlock('5.5. Термическая стойкость при КЗ','Smin = Iкз × √t / k','Iкз — ток КЗ, А; t — время отключения, с; k — коэффициент материала из принятой методики.',st.hasIkz?'Smin = '+(st.ikz*1000).toFixed(2)+' × √'+st.time+' / '+(st.mat==='Cu'?115:76):'Не выполняется: отсутствуют ток КЗ и/или время отключения.',st.hasIkz?'Smin = '+reportNumber(st.smin)+' мм²':'Проверка не проводилась. '+(st.partialKz?'Введён только один из двух параметров.':'Оба параметра не заданы.'),'Адиабатическая зависимость, реализованная в приложении.');
+  if(focus)formulaBlock('5.6. Максимальная активная мощность','Pmax определяется по более жёсткому ограничению: по току или по допустимой потере напряжения.','Iдоп — допустимый ток с применёнными коэффициентами; ΔUдоп — заданное ограничение.','Расчёт выполнен отдельно для каждого сечения по алгоритму приложения.','Для выбранного сечения Pmax = '+reportNumber(focus.pMax,2)+' кВт. Проверка КЗ не включена.');
+  children.push(heading('6. Полная таблица подбора сечений'));
+  children.push(para('Включены все сечения из расчётного набора приложения. Рекомендуемое сечение выделено. Отсутствующие данные обозначены отдельно и не считаются положительным результатом.'));
+  const headers=['Сечение','Iраб. на кабель, А','Iдоп. на кабель, А','Загрузка, %','ΔU, %','Проверка КЗ','Iкз кабеля, 1 с','Pmax, кВт','Аппарат защиты','Итог'];
+  const rows=st.rows.map(function(x){
+   const label=x.amp===false?'Превышение по току':x.ampUnknown?'Нет токовых данных':x.groupPending?'Kгр не задан':!x.volt?'Превышение ΔU':x.kzOk===false?'Не проходит по КЗ':x.pipePending?'Требует подтверждения по ПНД':x.pass?'Все проверки пройдены':'Требуется проверка';
+   const row=[(st.parallel>1?st.parallel+'×':'')+'4×'+x.s+' мм²',reportNumber(x.iPerCable),reportNumber(x.izOne),x.load===null?'н/д':reportNumber(x.load,1),reportNumber(x.du,3),st.hasIkz?(x.kzOk?'Проходит':'Не проходит'):'Не проводилась',x.ikz1s===null?'—':reportNumber(x.ikz1s)+' кА',x.pMax===null?'—':reportNumber(x.pMax,1),'Аппарат защиты',label];
+   return row;
+  });
+  children.push(makeTable(headers,rows,[1250,1150,1150,850,700,1050,950,800,1100,1500]));
+  children.push(heading('7. Контрольные проверки'));
+  children.push(makeTable(['Проверка','Результат / основание','Статус'],st.checks.map(function(c){return [c[0],c[1],c[2]?'Выполнено':'Не выполнено / не задано'];}),[2200,5800,2000]));
+  children.push(heading('8. Итоговое техническое заключение'));
+  children.push(para(st.overallText,{shading:{fill:'F1F4F5'},indent:{left:180}}));
+  children.push(para(st.hasIkz?'Проверка термической стойкости выполнена по введённым значениям.':'Проверка термической стойкости при КЗ не проводилась: '+(st.partialKz?'введён только один из двух обязательных параметров.':'не заданы ток КЗ и время отключения.')));
+  children.push(para('Аппарат защиты показан на однолинейной схеме без номинала. Согласование аппарата защиты с кабелем, характеристика срабатывания и отключающая способность в данном расчёте не подтверждаются.'));
+  if(st.lay==='pipe')children.push(para('Для прокладки в ПНД тепловая модель трубы не применяется. Результат по длительно допустимому току требует отдельного проектного подтверждения.'));
+  children.push(heading('Нормативные и методические ограничения'));
+  children.push(para('Токовые значения приводятся по выбранному источнику; данные БыстроКабель и ГОСТ не смешиваются. Коэффициенты группировки применяются только в пределах таблицы П3.2. Pmax не включает проверку КЗ. Проверки без исходных данных не считаются выполненными.'));
+  const header=new D.Header({children:[new D.Paragraph({children:[new D.TextRun({text:'Технический отчёт · Кабельная линия 0,4 кВ',size:16,color:'59636B'})],alignment:D.AlignmentType.RIGHT})]});
+  const footer=new D.Footer({children:[new D.Paragraph({children:[new D.TextRun({text:'Страница ',size:16}),new D.TextRun({children:[D.PageNumber.CURRENT],size:16})],alignment:D.AlignmentType.CENTER})]});
+  const doc=new D.Document({title:'Технический отчёт — КЛ 0,4 кВ',subject:'Расчёт кабельной линии 0,4 кВ',creator:'',sections:[{properties:{page:{size:{orientation:D.PageOrientation.LANDSCAPE},margin:{top:900,right:800,bottom:900,left:800}}},headers:{default:header},footers:{default:footer},children:children}],styles:{default:{document:{run:{font:'Arial',size:18,color:'202428'},paragraph:{spacing:{after:100}}}}}});
+  const blob=await D.Packer.toBlob(doc);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Технический_отчет_КЛ_0.4кВ.docx';a.click();setTimeout(function(){URL.revokeObjectURL(url);},2000);
+ }catch(e){console.error(e);alert('Не удалось сформировать DOCX: '+e.message);}
+}
+$('exportWord').onclick=exportWordReport;
+$('exportPdf').onclick=exportPdfReport;
 
 $('calc').onclick=calculate;document.querySelectorAll('input,select').forEach(el=>el.addEventListener('change',()=>{if($('rows').children.length>1)calculate()}));renderSourceCompare();calculate();
 </script>
