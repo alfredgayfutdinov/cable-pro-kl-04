@@ -871,6 +871,17 @@ body,body *{
   font-family:"IBM Plex Mono",Consolas,monospace !important;
   font-variant-numeric:tabular-nums lining-nums;
 }
+
+/* Pair load mode and load value on one row */
+.input-panel .load-field-pair{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%;min-width:0}
+.input-panel .load-field-pair>.field{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start;min-width:0;padding:10px!important;gap:6px!important}
+.input-panel .load-field-pair>.field>label{display:flex!important;align-items:center!important;justify-content:center!important;width:100%;min-height:28px;text-align:center}
+.input-panel .load-field-pair>.field>select,.input-panel .load-field-pair>.field>.unit{display:flex;width:100%;min-width:0;grid-column:auto!important;grid-row:auto!important}
+.input-panel .load-field-pair>.field>select{height:39px;min-height:39px}
+.input-panel .load-field-pair>.field>.unit{align-items:center;gap:5px}
+.input-panel .load-field-pair>.field>.unit input{width:100%;min-width:0;height:39px;min-height:39px;text-align:center}
+.input-panel .load-field-pair>.field>.unit span{min-width:28px;text-align:center}
+@media(max-width:390px){.input-panel .load-field-pair{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 </head>
 <body><main class="wrap">
@@ -880,8 +891,10 @@ body,body *{
 <div class="field full"><label>Марка кабеля</label><select id="brand"><option value="vvg">ВВГ · медь · ПВХ</option><option value="vvng">ВВГнг · медь · ПВХ</option><option value="avvg">АВВГ · алюминий · ПВХ</option><option value="avbb" selected>АВБбШв · алюминий · ПВХ · броня</option></select></div>
 
 <div class="field"><label>Напряжение сети</label><select id="voltage"><option value="400" selected>400 В · 3-ф</option><option value="380">380 В · 3-ф</option><option value="230">230 В · 1-ф</option><option value="220">220 В · 1-ф</option></select></div>
+<div class="load-field-pair">
 <div class="field"><label>Тип нагрузки</label><select id="loadmode"><option value="P" selected>Активная мощность</option><option value="I">Ток нагрузки</option></select></div>
 <div class="field"><label id="loadlabel">Мощность</label><div class="unit"><input id="load" type="number" min="0.1" step="0.1" value="150"><span id="loadunit">кВт</span></div></div>
+</div>
 <div class="field"><label>Длина линии</label><div class="unit"><input id="length" type="number" min="1" value="100"><span>м</span></div></div>
 <div class="field"><label>cos φ</label><input id="cos" type="number" min="0.5" max="1" step="0.01" value="0.9"></div>
 <div class="field"><label>Начальное число параллельных кабелей / труб</label><select id="parallel"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select><div class="hint">В каждой трубе — один кабель. Это начальное число; при необходимости калькулятор увеличит его автоматически до 6 по таблице П3.2.</div></div>
