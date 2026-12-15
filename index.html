@@ -772,7 +772,6 @@ body,body *{
 <section class="panel input-panel" id="inputPanel"><h2>01 · Исходные данные</h2><div class="fields">
 <div class="field full"><label>Марка кабеля</label><select id="brand"><option value="vvg">ВВГ · медь · ПВХ</option><option value="vvng">ВВГнг · медь · ПВХ</option><option value="avvg">АВВГ · алюминий · ПВХ</option><option value="avbb" selected>АВБбШв · алюминий · ПВХ · броня</option></select></div>
 
-<div class="field"><label>Способ прокладки</label><select id="lay"><option value="soil">Непосредственно в земле</option><option value="air">На воздухе</option><option value="pipe" selected>ПНД-труба в земле</option></select></div>
 <div class="field"><label>Напряжение сети</label><select id="voltage"><option value="400" selected>400 В · 3-ф</option><option value="380">380 В · 3-ф</option><option value="230">230 В · 1-ф</option><option value="220">220 В · 1-ф</option></select></div>
 <div class="field"><label>Тип нагрузки</label><select id="loadmode"><option value="P" selected>Активная мощность</option><option value="I">Ток нагрузки</option></select></div>
 <div class="field"><label id="loadlabel">Мощность</label><div class="unit"><input id="load" type="number" min="0.1" step="0.1" value="150"><span id="loadunit">кВт</span></div></div>
@@ -781,6 +780,7 @@ body,body *{
 <div class="field"><label>Начальное число параллельных кабелей / труб</label><select id="parallel"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select><div class="hint">В каждой трубе — один кабель. Это начальное число; при необходимости калькулятор увеличит его автоматически до 6 по таблице П3.2.</div></div>
 <div class="field"><label>Нагруженные жилы</label><select id="loaded"><option value="4" selected>4 · все жилы нагружены</option><option value="3">3 · PEN не нагружен</option></select><div class="hint">По умолчанию приняты 4 нагруженные жилы равного сечения. Применяется коэффициент K₄ = 0,93.</div></div>
 <div class="field"><label>Допустимая потеря напряжения</label><div class="unit"><input id="limit" type="number" min="0.5" max="20" step="0.5" value="4.5"><span>%</span></div></div>
+<div class="field"><label>Способ прокладки</label><select id="lay"><option value="soil">Непосредственно в земле</option><option value="air">На воздухе</option><option value="pipe" selected>ПНД-труба в земле</option></select></div>
 </div>
 <div class="section"><h2>02 · Условия короткого замыкания</h2><div class="fields">
 
