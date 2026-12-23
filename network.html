@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>КабельПро PRO — Расчёт сети 0,4 кВ</title>
+<style>
+:root{color-scheme:dark;--bg:#100e18;--panel:#1a1725;--panel2:#211d30;--line:#39314f;--violet:#a78bfa;--cyan:#67e8f9;--text:#f2effa;--muted:#a9a2bb;--green:#86efac;--amber:#fcd34d;--red:#fda4af}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#28203e 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:1450px;margin:auto;padding:24px 18px 48px}.hide{display:none!important}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800}.title{font-size:clamp(23px,4vw,34px);font-weight:850;margin:4px 0}.sub{color:var(--muted);max-width:780px}.top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.panel{background:linear-gradient(145deg,#211d2d,#171521);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 12px 32px #0003;min-width:0}.panel h2{font-size:14px;margin:0 0 14px;letter-spacing:.04em}.layout{display:grid;grid-template-columns:minmax(320px,470px) minmax(0,1fr);gap:16px;align-items:start}.stack{display:grid;gap:16px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field{min-width:0;display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{color:#d8d1e8;font-size:12px;font-weight:700}.hint{color:var(--muted);font-size:11px}.unit{display:flex;align-items:center;gap:8px}.unit span{color:var(--muted);white-space:nowrap}input,select{width:100%;min-width:0;border:1px solid #49405e;background:#100e18;color:var(--text);border-radius:9px;padding:9px 10px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #67e8f922}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:10px;padding:10px 13px;background:linear-gradient(135deg,#a78bfa,#67e8f9);color:#100e18;font-weight:850;cursor:pointer;text-decoration:none}.btn.secondary{background:#2b2638;border:1px solid #4b4260;color:#e8e0fa}.btn.small{padding:7px 9px;font-size:12px}.btn.danger{background:#3a202a;border:1px solid #6c3447;color:#ffd9e2}.btn:disabled{opacity:.5;cursor:default}
+.navlink{color:#d9ccff;text-decoration:none;border:1px solid #6d5b9d;background:#312746;padding:9px 11px;border-radius:10px;font-weight:750;white-space:nowrap}
+.notice{border:1px solid #5b4b84;background:#28213a;color:#ddd4f5;padding:11px 12px;border-radius:11px;font-size:12px}.notice.warn{border-color:#80652d;background:#302819;color:#ffedb5}.notice.red{border-color:#794054;background:#321c27;color:#ffdce6}
+.divider{height:1px;background:#39314f;margin:14px 0}.group-title{font-size:12px;font-weight:850;letter-spacing:.06em;color:var(--cyan);margin:2px 0 8px}
+.controls{display:grid;gap:12px}.add-box{border:1px solid #39314f;background:#171421;border-radius:12px;padding:12px}.add-box h3{margin:0 0 9px;font-size:13px}.form-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.node-list,.line-list{display:grid;gap:9px}.node-card,.line-card{border:1px solid #3a324d;background:#171421;border-radius:12px;padding:10px}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.cardtitle{font-weight:800;font-size:12px}.cardtag{color:#ddd3ff;background:#302840;border:1px solid #564873;border-radius:99px;padding:2px 7px;font-size:10px}.node-grid,.line-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.node-grid .field,.line-grid .field{gap:3px}.node-grid label,.line-grid label{font-size:10px}.node-grid input,.node-grid select,.line-grid input,.line-grid select{padding:7px 8px;font-size:12px}
+.diagram-wrap{overflow:auto;border:1px solid #39314f;border-radius:12px;background:#13111b;min-height:320px}.diagram{display:block;width:100%;min-width:600px;height:420px}.diagram .edge{stroke:#a78bfa;stroke-width:3}.diagram .edge.open{stroke:#716a7e;stroke-dasharray:8 7}.diagram .edge.selected{stroke:#67e8f9;stroke-width:5}.diagram .node{fill:#252033;stroke:#8b79bd;stroke-width:2}.diagram .node.tp{fill:#34301d;stroke:#fcd34d}.diagram .node.selected{stroke:#67e8f9;stroke-width:4}.diagram text{fill:#f2effa;font-family:system-ui,Arial,sans-serif}.diagram .wire-label{fill:#d7cafa;font-size:11px}.diagram .node-name{font-size:12px;font-weight:800}.diagram .node-sub{fill:#b8aecb;font-size:10px}
+.empty{padding:24px;text-align:center;color:var(--muted)}.legend{display:flex;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:5px}.legend .tpdot{background:#fcd34d}.legend .eqdot{background:#a78bfa}.legend .opendot{background:#716a7e}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tablewrap{overflow:auto;border:1px solid #39314f;border-radius:11px}table{border-collapse:collapse;width:100%;min-width:980px;font-size:12px}th,td{padding:8px 9px;border-bottom:1px solid #39314f;text-align:right;white-space:nowrap}th{position:sticky;top:0;background:#29243a;color:#e5ddf6;font-weight:800}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:0}.ok{color:var(--green)}.bad{color:var(--red)}.pending{color:var(--amber)}.status{border:1px solid #39314f;border-radius:10px;padding:10px 12px;color:#ddd6ea;font-size:12px;margin-top:10px}.status.ok{background:#1b2b24}.status.bad{background:#33202a}.status.pending{background:#302819}
+.statrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0}.stat{background:#171421;border:1px solid #39314f;border-radius:11px;padding:10px}.stat small{display:block;color:var(--muted);font-size:10px}.stat strong{font:700 19px/1.25 ui-monospace,Consolas,monospace}
+dialog{background:#1a1725;color:var(--text);border:1px solid #6d5b9d;border-radius:14px;max-width:560px;width:calc(100% - 24px);padding:18px}dialog::backdrop{background:#080611bb}.foot{color:var(--muted);font-size:11px;margin-top:12px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.top-actions{justify-content:flex-start}.statrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.wrap{padding:16px 10px 32px}.panel{padding:12px}.fields,.node-grid,.line-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.statrow{grid-template-columns:1fr 1fr}.diagram{min-width:540px;height:370px}}
+@media print{body{background:#fff;color:#16131e}.wrap{max-width:none;padding:0}.panel{box-shadow:none;background:#fff;border:1px solid #aaa;color:#17131e}.top-actions,.editor,.project-controls,.no-print{display:none!important}.sub,.hint,.legend,.foot{color:#555}.diagram-wrap{background:#fff}.diagram .node{fill:#f5f2fb}.diagram text{fill:#111}.diagram .wire-label,.diagram .node-sub{fill:#333}.tablewrap{overflow:visible}table{min-width:0;font-size:9px}th{position:static;background:#eee;color:#111}th,td{padding:4px 5px;color:#111}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+<div><div class="eyebrow">КабельПро PRO · инженерный модуль</div><h1 class="title">Расчёт сети 0,4 кВ</h1><div class="sub">Соберите схему от ТП, задайте нагрузки и параметры линий. Расчёт учитывает ответвления и замкнутые кольца с одной ТП.</div></div>
+<div class="top-actions"><a class="navlink" href="./index.html">← Расчёт КЛ 0,4 кВ</a></div>
+</header>
+<section class="panel project-controls">
+<div class="results-head"><div class="field" style="min-width:220px;flex:1"><label for="projectName">Название проекта</label><input id="projectName" value="Сеть 0,4 кВ"></div><div class="top-actions"><button class="btn secondary" id="newProject">Новый проект</button><button class="btn secondary" id="saveProject">Сохранить файл</button><button class="btn secondary" id="loadProject">Открыть файл</button><button class="btn" id="pdfReport">Отчёт PDF</button><input id="projectFile" type="file" accept=".json,application/json" hidden></div></div>
+</section>
+<div class="layout" style="margin-top:16px">
+<div class="stack">
+<section class="panel">
+<h2>01 · Общие исходные данные</h2>
+<div class="fields">
+<div class="field"><label for="voltage">Напряжение</label><select id="voltage"><option value="400">400 В</option><option value="380">380 В</option></select></div>
+<div class="field"><label for="limit">Допустимая потеря напряжения</label><div class="unit"><input id="limit" type="number" min="0.5" max="20" step="0.5" value="4.5"><span>%</span></div></div>
+<div class="field"><label for="brand">Марка кабеля по умолчанию</label><select id="brand"><option value="vvg">ВВГ · медь · ПВХ</option><option value="vvng">ВВГнг · медь · ПВХ</option><option value="avvg">АВВГ · алюминий · ПВХ</option><option value="avbb" selected>АВБбШв · алюминий · ПВХ · броня</option></select></div>
+<div class="field"><label for="ampSource">Источник токов АВБбШв</label><select id="ampSource"><option value="manufacturer">БыстроКабель</option><option value="gost">ГОСТ 31996-2012, таблица 21</option></select></div>
+<div class="field"><label for="lay">Прокладка по умолчанию</label><select id="lay"><option value="soil">В земле</option><option value="air">На воздухе</option><option value="pipe">ПНД-труба в земле</option></select></div>
+<div class="field"><label for="spacing">Расстояние между линиями в земле</label><select id="spacing"><option value="100">100 мм</option><option value="200">200 мм</option><option value="300">300 мм</option></select></div>
+<div class="field"><label for="loaded">Нагруженные жилы</label><select id="loaded"><option value="4">4 · K₄ = 0,93</option><option value="3">3 · K₄ = 1,00</option></select></div>
+</div>
+<div class="hint" style="margin-top:9px">Настройки копируются в новую линию. После добавления кабель, прокладку, длину и параллельность можно настроить отдельно на каждой линии.</div>
+</section>
+<section class="panel editor">
+<h2>02 · Построение сети</h2>
+<div class="controls">
+<div class="add-box">
+<h3>Добавить распределительный узел</h3>
+<div class="fields">
+<div class="field"><label for="newNodeType">Тип узла</label><select id="newNodeType"><option value="rp">РП-0,4 кВ</option><option value="nku">НКУ-ЩУ</option><option value="vru">ВРУ</option></select></div>
+<div class="field"><label for="newNodeParent">Подключить от узла</label><select id="newNodeParent"></select></div>
+<div class="field"><label for="newNodeName">Название</label><input id="newNodeName" placeholder="Например, РП-1"></div>
+<div class="field"><label for="newNodeLength">Длина новой линии</label><div class="unit"><input id="newNodeLength" type="number" min="1" step="1" value="100"><span>м</span></div></div>
+<div class="field"><label for="newNodeLoadMode">Ввод мощности</label><select id="newNodeLoadMode"><option value="direct">Одной цифрой, кВт</option><option value="factor">Сумма потребителей × Kодн.</option></select></div>
+<div class="field" id="newNodePowerField"><label for="newNodePower">Мощность</label><div class="unit"><input id="newNodePower" type="number" min="0" step="0.1" value="0"><span>кВт</span></div></div>
+<div class="field hide" id="newNodeKField"><label for="newNodeK">Коэффициент одновременности</label><input id="newNodeK" type="number" min="0" max="1" step="0.01" value="0.8"></div>
+<div class="field"><label for="newNodeCos">cos φ</label><input id="newNodeCos" type="number" min="0.5" max="1" step="0.01" value="0.9"></div>
+</div>
+<div class="form-actions"><button class="btn small" id="addNode">Добавить узел и линию</button><span class="hint">Мощность каждого узла задаётся только для его собственных потребителей. Мощности ниже по сети учитываются автоматически.</span></div>
+</div>
+<div class="add-box">
+<h3>Соединить два существующих узла</h3>
+<div class="fields">
+<div class="field"><label for="linkFrom">От узла</label><select id="linkFrom"></select></div>
+<div class="field"><label for="linkTo">До узла</label><select id="linkTo"></select></div>
+<div class="field"><label for="linkLength">Длина линии</label><div class="unit"><input id="linkLength" type="number" min="1" step="1" value="100"><span>м</span></div></div>
+<div class="field"><label for="linkClosed">Состояние выключателя</label><select id="linkClosed"><option value="true">Линия включена</option><option value="false">Линия разомкнута</option></select></div>
+</div>
+<div class="form-actions"><button class="btn small secondary" id="addLink">Добавить соединение</button><span class="hint">Для кольца соедините узлы, уже связанные другим путём. Вычисляется распределение тока по импедансам линий.</span></div>
+</div>
+<div class="notice warn">Защита выбирается по номинальному току в амперах. Селективность срабатывания по времятоковым характеристикам не проверяется, поэтому результат не подтверждает полную селективность аппаратов.</div>
+<div class="group-title">УЗЛЫ</div><div id="nodeList" class="node-list"></div>
+<div class="group-title">ЛИНИИ</div><div id="lineList" class="line-list"></div>
+<div class="hint">Ток КЗ вводится для точки линии. При нескольких параллельных кабелях термическая проверка делит его между кабелями поровну.</div>
+</div>
+</section>
+</div>
+<div class="stack">
+<section class="panel">
+<h2>03 · Однолинейная схема</h2>
+<div class="diagram-wrap"><svg id="diagram" class="diagram" role="img" aria-label="Схема сети"></svg></div>
+<div class="legend"><span><i class="tpdot"></i>ТП</span><span><i class="eqdot"></i>РП / НКУ / ВРУ</span><span><i class="opendot"></i>Разомкнутая линия</span><span>Нажмите на линию или узел, чтобы подсветить его параметры.</span></div>
+<div id="networkStatus" class="status pending">Добавьте узлы и задайте линии для расчёта.</div>
+</section>
+<section class="panel">
+<div class="results-head"><h2 style="margin:0">04 · Результаты расчёта</h2><button class="btn small" id="recalculate">Пересчитать сеть</button></div>
+<div class="statrow">
+<div class="stat"><small>Суммарная мощность нагрузок</small><strong id="totalLoad">—</strong><small>кВт</small></div>
+<div class="stat"><small>Потери мощности в сети</small><strong id="totalLoss">—</strong><small>кВт</small></div>
+<div class="stat"><small>Потери мощности</small><strong id="totalLossPct">—</strong><small>% от нагрузки</small></div>
+<div class="stat"><small>Минимальное напряжение на узле</small><strong id="minVoltage">—</strong><small>В</small></div>
+</div>
+<div class="tablewrap"><table><thead><tr><th>Линия</th><th>Направление потока</th><th>I, А</th><th>Сечение, мм²</th><th>Iдоп, А</th><th>ΔU линии, %</th><th>ΔP, кВт</th><th>Потери, %</th><th>Защита, А</th><th>КЗ</th><th>Ступень номиналов</th></tr></thead><tbody id="resultsBody"><tr><td colspan="11" style="text-align:center;color:#a9a2bb">Пока нет линий для расчёта.</td></tr></tbody></table></div>
+<div class="foot">Сечения выбираются из доступного ряда и проверяются по допустимому току и напряжению в узлах. Для ПНД-трубы токовая нагрузка остаётся предварительной по ограничениям исходной методики.</div>
+</section>
+</div>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+const SECTIONS=[2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+const AMP={Cu:{air:[21,27,36,46,63,84,112,137,167,211,261,302,346,397],soil:[27,36,47,59,79,102,133,158,187,231,279,317,358,405]},Al:{air:[21,29,37,50,67,87,106,126,161,197,229,261,302,359],soil:[28,37,44,59,77,102,123,143,178,214,244,274,312,363]}};
+const AVBB={10:{air:46,soil:54,ikz1s:1.09},16:{air:62,soil:71,ikz1s:1.74},25:{air:81,soil:93,ikz1s:2.78},35:{air:101,soil:112,ikz1s:3.86},50:{air:126,soil:136,ikz1s:5.23},70:{air:155,soil:165,ikz1s:7.54},95:{air:189,soil:197,ikz1s:10.48},120:{air:219,soil:224,ikz1s:13.21},150:{air:253,soil:254,ikz1s:16.30},185:{air:291,soil:286,ikz1s:20.39},240:{air:343,soil:330,ikz1s:26.8}};
+const GOSTAL={air:[21,29,37,50,67,87,106,126,161,197,229,261,302,359],soil:[28,37,44,59,77,102,123,143,178,214,244,274,312,363]};
+const RX={2.5:[7.41,12,.09],4:[4.61,7.41,.085],6:[3.08,4.61,.08],10:[1.83,3.08,.075],16:[1.15,1.91,.07],25:[.727,1.2,.068],35:[.524,.868,.066],50:[.387,.641,.064],70:[.268,.443,.062],95:[.193,.32,.060],120:[.153,.253,.059],150:[.124,.206,.058],185:[.0991,.164,.057],240:[.0754,.125,.056]};
+const GROUP={100:[1,.9,.85,.8,.78,.75],200:[1,.92,.87,.84,.82,.81],300:[1,.93,.9,.87,.86,.85]};
+const BREAKERS=[6,10,13,16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3200,4000];
+const MATERIAL={vvg:'Cu',vvng:'Cu',avvg:'Al',avbb:'Al'};
+const LABEL={tp:'ТП',rp:'РП-0,4 кВ',nku:'НКУ-ЩУ',vru:'ВРУ'};
+const $=function(id){return document.getElementById(id);};
+const fmt=function(v,d){return Number.isFinite(v)?Number(v).toFixed(d===undefined?2:d):'—';};
+const esc=function(v){return String(v===undefined||v===null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+const xml=function(v){return esc(v).replace(/'/g,'&apos;');};
+let serial=1;
+function makeDefault(){return {schemaVersion:1,name:'Сеть 0,4 кВ',settings:{voltage:400,limit:4.5,brand:'avbb',ampSource:'manufacturer',lay:'soil',spacing:100,loaded:4},nodes:[{id:'n0',type:'tp',name:'ТП',mode:'direct',power:0,ks:1,cos:.9}],lines:[]};}
+let project=makeDefault(),lastResult=null,selectedItem=null;
+function nextId(prefix){serial++;return prefix+serial;}
+function nodeName(id){const n=project.nodes.find(function(x){return x.id===id;});return n?n.name:'Удалённый узел';}
+function nodePower(n){return n.mode==='factor'?Number(n.power||0)*Number(n.ks||0):Number(n.power||0);}
+function activeSources(){return project.nodes.filter(function(n){return n.type==='tp';});}
+function syncGlobals(){
+ $('projectName').value=project.name||'Сеть 0,4 кВ';
+ Object.keys(project.settings).forEach(function(k){const e=$(k);if(e&&e.value!==undefined)e.value=String(project.settings[k]);});
+}
+function captureGlobals(){
+ project.name=$('projectName').value.trim()||'Сеть 0,4 кВ';
+ project.settings={voltage:Number($('voltage').value),limit:Number($('limit').value),brand:$('brand').value,ampSource:$('ampSource').value,lay:$('lay').value,spacing:Number($('spacing').value),loaded:Number($('loaded').value)};
+}
+function cableMat(line){return MATERIAL[line.brand||project.settings.brand]||'Al';}
+function getAmpacity(section,line){
+ const brand=line.brand||project.settings.brand,mat=cableMat(line),lay=line.lay||project.settings.lay,index=SECTIONS.indexOf(Number(section)),side=lay==='air'?'air':'soil';
+ let base=null;
+ if(brand==='avbb'&&project.settings.ampSource==='manufacturer')base=AVBB[Number(section)]?AVBB[Number(section)][side]:null;
+ else if(brand==='avbb'&&project.settings.ampSource==='gost')base=index<0?null:GOSTAL[side][index];
+ else base=index<0?null:AMP[mat][side][index];
+ if(base===null)return null;
+ const n=Math.max(1,Number(line.parallel||1)),loaded=Number(project.settings.loaded),k4=loaded===4 ? .93 : 1;
+ let kg=1;
+ if((lay==='soil'||lay==='pipe')&&n>1){const row=GROUP[Number(project.settings.spacing)]||GROUP[100];kg=row[n-1]||null;}
+ const kp=lay==='pipe'&&Number(line.length)>10 ? .88 : 1;
+ return kg===null?null:base*k4*kg*kp*n;
+}
+function cableValues(section,line){
+ const mat=cableMat(line),r=RX[Number(section)];if(!r)return null;
+ const i=mat==='Cu'?0:1,alpha=mat==='Cu' ? .00393 : .00403;
+ return {r:r[i]*(1+alpha*50),x:r[2]};
+}
+function lineZ(line,section){
+ const v=cableValues(section,line);if(!v)return {re:Infinity,im:0};
+ const n=Math.max(1,Number(line.parallel||1)),km=Number(line.length)/1000/n;
+ return {re:v.r*km,im:v.x*km};
+}
+function cAdd(a,b){return {re:a.re+b.re,im:a.im+b.im};}
+function cSub(a,b){return {re:a.re-b.re,im:a.im-b.im};}
+function cMul(a,b){return {re:a.re*b.re-a.im*b.im,im:a.re*b.im+a.im*b.re};}
+function cDiv(a,b){const d=b.re*b.re+b.im*b.im||1e-30;return {re:(a.re*b.re+a.im*b.im)/d,im:(a.im*b.re-a.re*b.im)/d};}
+function cConj(a){return {re:a.re,im:-a.im};}
+function cAbs(a){return Math.sqrt(a.re*a.re+a.im*a.im);}
+function cScale(a,k){return {re:a.re*k,im:a.im*k};}
+function reachableMap(lines){
+ const sources=activeSources(),seen={},dist={},parentLine={};const queue=[];
+ sources.forEach(function(n){seen[n.id]=true;dist[n.id]=0;queue.push(n.id);});
+ for(let q=0;q<queue.length;q++){
+  const id=queue[q];
+  lines.forEach(function(l){if(!l.closed)return;let other=null;if(l.from===id)other=l.to;else if(l.to===id)other=l.from;if(other&&!seen[other]){seen[other]=true;dist[other]=dist[id]+1;parentLine[other]=l.id;queue.push(other);}});
+ }
+ return {seen:seen,dist:dist,parentLine:parentLine};
+}
+function solveFlow(sections){
+ const nodes=project.nodes,lines=project.lines.filter(function(l){return l.closed&&Number(l.length)>0;}),reach=reachableMap(lines),sourceIds=activeSources().map(function(n){return n.id;});
+ const voltage=Number(project.settings.voltage),vp0=voltage/Math.sqrt(3),v={};
+ nodes.forEach(function(n){v[n.id]=sourceIds.indexOf(n.id)>=0?{re:vp0,im:0}:{re:vp0,im:0};});
+ let converged=false;
+ for(let iteration=0;iteration<140;iteration++){
+  let maxChange=0;
+  nodes.forEach(function(n){
+   if(!reach.seen[n.id]||sourceIds.indexOf(n.id)>=0)return;
+   let sumY={re:0,im:0},sum={re:0,im:0};
+   lines.forEach(function(l){
+    if(l.from!==n.id&&l.to!==n.id)return;
+    const other=l.from===n.id?l.to:l.from;if(!reach.seen[other])return;
+    const section=sections[l.id]||Number(l.section)||10,z=lineZ(l,section),y=cDiv({re:1,im:0},z);
+    sumY=cAdd(sumY,y);sum=cAdd(sum,cMul(y,v[other]));
+   });
+   if(cAbs(sumY)<1e-10)return;
+   const node=project.nodes.find(function(x){return x.id===n.id;});
+   const p=node?nodePower(node):0,cos=Math.max(.5,Math.min(1,Number(node&&node.cos||.9))),q=p*Math.tan(Math.acos(cos));
+   const s={re:p*1000/3,im:q*1000/3};
+   const iLoad=cConj(cDiv(s,v[n.id]||{re:vp0,im:0}));
+   const raw=cDiv(cSub(sum,iLoad),sumY),old=v[n.id],relaxed={re:old.re*.35+raw.re*.65,im:old.im*.35+raw.im*.65};
+   const change=cAbs(cSub(relaxed,old));if(change>maxChange)maxChange=change;v[n.id]=relaxed;
+  });
+  if(maxChange<.00005){converged=true;break;}
+ }
+ const edge={};
+ project.lines.forEach(function(l){
+  if(!l.closed||!reach.seen[l.from]||!reach.seen[l.to]){edge[l.id]={reachable:false,current:0,loss:0,du:0,direction:'—'};return;}
+  const section=sections[l.id]||Number(l.section)||10,z=lineZ(l,section),i=cDiv(cSub(v[l.from],v[l.to]),z),current=cAbs(i),loss=3*current*current*z.re;
+  const du=(cAbs(v[l.from])-cAbs(v[l.to]))*Math.sqrt(3)/voltage*100;
+  const sFrom=cMul(v[l.from],cConj(i)),pFlow=3*sFrom.re;
+  edge[l.id]={reachable:true,current:current,loss:loss/1000,du:du,pFlow:pFlow/1000,direction:pFlow>=0?l.from:l.to,converged:converged};
+ });
+ const nodeVoltage={};
+ project.nodes.forEach(function(n){nodeVoltage[n.id]=reach.seen[n.id]?cAbs(v[n.id])*Math.sqrt(3):null;});
+ return {edge:edge,nodeVoltage:nodeVoltage,reachable:reach,converged:converged};
+}
+function nextSection(section,line,current){
+ const start=SECTIONS.indexOf(Number(section));for(let i=Math.max(0,start+1);i<SECTIONS.length;i++){if(getAmpacity(SECTIONS[i],line)>=current)return SECTIONS[i];}return null;
+}
+function minSectionForCurrent(line,current){
+ for(let i=0;i<SECTIONS.length;i++){if(getAmpacity(SECTIONS[i],line)>=current)return SECTIONS[i];}return SECTIONS[SECTIONS.length-1];
+}
+function voltageScore(flow){
+ const limit=Number(project.settings.limit),nom=Number(project.settings.voltage);let score=0,unreachable=0;
+ project.nodes.forEach(function(n){if(n.type==='tp')return;const u=flow.nodeVoltage[n.id];if(u===null||u===undefined){unreachable++;return;}const drop=(nom-u)/nom*100;score+=Math.max(0,drop-limit)*Math.max(0,drop-limit);});
+ return score+unreachable*100000;
+}
+function calculateNetwork(){
+ captureGlobals();
+ let sections={};
+ project.lines.forEach(function(l){sections[l.id]=l.mode==='manual'?Number(l.section):minSectionForCurrent(l,0);});
+ let flow=null;
+ for(let pass=0;pass<70;pass++){
+  flow=solveFlow(sections);let changed=false;
+  project.lines.forEach(function(l){
+   if(!l.closed||!flow.edge[l.id].reachable||l.mode==='manual')return;
+   const desired=minSectionForCurrent(l,flow.edge[l.id].current);
+   if(desired>sections[l.id]){sections[l.id]=desired;changed=true;}
+  });
+  if(changed)continue;
+  const baseScore=voltageScore(flow);if(baseScore<1e-8)break;
+  let best=null,bestScore=baseScore;
+  project.lines.forEach(function(l){
+   if(!l.closed||!flow.edge[l.id].reachable||l.mode==='manual')return;
+   const next=nextSection(sections[l.id],l,flow.edge[l.id].current);if(!next)return;
+   const test=Object.assign({},sections);test[l.id]=next;const sc=voltageScore(solveFlow(test));
+   if(sc<bestScore){bestScore=sc;best={id:l.id,section:next};}
+  });
+  if(!best)break;sections[best.id]=best.section;
+ }
+ flow=solveFlow(sections);
+ const totals={load:0,loss:0,minV:Number(project.settings.voltage),voltageFail:false,ampFail:false,breakerFail:false,anyReachable:false};
+ project.nodes.forEach(function(n){if(n.type!=='tp')totals.load+=nodePower(n);const u=flow.nodeVoltage[n.id];if(u!==null&&u!==undefined){totals.anyReachable=true;if(u<totals.minV)totals.minV=u;if(n.type!=='tp'&&(Number(project.settings.voltage)-u)/Number(project.settings.voltage)*100>Number(project.settings.limit)+1e-6)totals.voltageFail=true;}});
+ const rows=project.lines.map(function(l){
+  const e=flow.edge[l.id],section=sections[l.id]||Number(l.section)||10,iz=getAmpacity(section,l),ampOk=!e.reachable||e.current<=iz+1e-6;
+  if(e.reachable){totals.loss+=e.loss;if(!ampOk)totals.ampFail=true;}
+  const ikz=Number(l.ikz||0),time=Number(l.time||0),mat=cableMat(l),k=mat==='Cu'?115:76,parallel=Math.max(1,Number(l.parallel||1)),minimum=ikz>0&&time>0?ikz*1000*Math.sqrt(time)/(k*parallel):null,kz=minimum===null?(ikz>0?'time':'none'):section>=minimum?'ok':'fail';
+  const breaker=e.reachable?Number(l.breakerMode==='manual'?l.breaker:Number(BREAKERS.find(function(x){return x>=e.current;})||4000)):null;
+  const breakerOk=e.reachable?breaker>=e.current&&breaker<=iz:null;
+  if(breakerOk===false)totals.breakerFail=true;
+  return {line:l,edge:e,section:section,iz:iz,ampOk:ampOk,minimum:minimum,kz:kz,breaker:breaker,breakerOk:breakerOk};
+ });
+ rows.forEach(function(x){x.step=nominalStep(x,rows,flow);});
+ totals.nominalFail=rows.some(function(x){return x.step&&x.step.ok===false;});
+ lastResult={flow:flow,sections:sections,rows:rows,totals:totals};
+ renderResults();renderDiagram();
+ return lastResult;
+}
+function lineCaption(l){return nodeName(l.from)+' — '+nodeName(l.to);}
+function nominalStep(row,rows,flow){
+ if(!row.edge.reachable)return {text:'Не запитана',ok:null};
+ const l=row.line,dFrom=flow.reachable.dist[l.from],dTo=flow.reachable.dist[l.to],deep=dFrom>dTo?l.from:l.to,shallow=dFrom>dTo?l.to:l.from;
+ if(Math.abs(dFrom-dTo)!==1||flow.reachable.parentLine[deep]!==l.id)return {text:'Кольцевая связь · не сопоставлена',ok:null};
+ const parentId=flow.reachable.parentLine[shallow];if(!parentId)return {text:'Вводная ступень',ok:true};
+ const parent=rows.find(function(x){return x.line.id===parentId;});if(!parent||parent.breaker===null)return {text:'Нет данных',ok:null};
+ return row.breaker>parent.breaker?{text:parent.breaker+' → '+row.breaker+' А',ok:true}:{text:'Нет роста: '+parent.breaker+' → '+row.breaker+' А',ok:false};
+}
+function renderResults(){
+ const r=lastResult;if(!r)return;
+ $('totalLoad').textContent=fmt(r.totals.load,1);$('totalLoss').textContent=fmt(r.totals.loss,3);$('totalLossPct').textContent=r.totals.load>0?fmt(r.totals.loss/r.totals.load*100,2):'0.00';$('minVoltage').textContent=fmt(r.totals.minV,1);
+ const body=$('resultsBody');
+ if(!r.rows.length){body.innerHTML='<tr><td colspan="11" style="text-align:center;color:#a9a2bb">Пока нет линий для расчёта.</td></tr>';return;}
+ body.innerHTML=r.rows.map(function(x){
+  const l=x.line,e=x.edge,lossPct=e.reachable&&Math.abs(e.pFlow)>0?x.edge.loss/Math.abs(e.pFlow)*100:0;
+  let kzText=x.kz==='none'?'Проверка не производилась':x.kz==='time'?'Укажите время отключения':x.kz==='ok'?'Проходит (Sмин '+fmt(x.minimum,1)+' мм²)':'Не проходит (Sмин '+fmt(x.minimum,1)+' мм²)';
+  let cls=x.kz==='ok'?'ok':x.kz==='fail'?'bad':'pending';
+  let stepText=x.step?x.step.text:'—';
+  let breakerText=e.reachable?String(x.breaker)+(x.breakerOk?' · проходит':' · проверить'):'—';
+  let lineName=esc(lineCaption(l))+(l.closed?'':' · разомкнута');
+  const direction=e.reachable?(nodeName(e.direction)+' → '+nodeName(e.direction===l.from?l.to:l.from)):'не запитана';
+  const du=e.reachable?fmt(e.du,3):'—';
+  return '<tr data-line-row="'+esc(l.id)+'"><td>'+lineName+'</td><td>'+esc(direction)+'</td><td>'+(e.reachable?fmt(e.current,2):'—')+'</td><td>'+(e.reachable||l.mode==='manual'?x.section:'—')+'</td><td>'+(e.reachable?fmt(x.iz,1):'—')+'</td><td class="'+(e.reachable&&Math.abs(e.du)>Number(project.settings.limit)?'bad':'')+'">'+du+'</td><td>'+fmt(e.loss,3)+'</td><td>'+(e.reachable?fmt(lossPct,2):'—')+'</td><td class="'+(x.breakerOk===true?'ok':x.breakerOk===false?'bad':'pending')+'">'+esc(breakerText)+'</td><td class="'+cls+'">'+kzText+'</td><td class="'+(x.step&&x.step.ok===false?'bad':x.step&&x.step.ok===true?'ok':'pending')+'">'+esc(stepText)+'</td></tr>';
+ }).join('');
+ const s=$('networkStatus');if(!project.lines.length){s.className='status pending';s.textContent='Добавьте первый распределительный узел и линию от ТП.';return;}let messages=[];
+ if(!r.totals.anyReachable)messages.push('Ни один узел не подключён к ТП закрытой цепью.');
+ if(r.totals.voltageFail)messages.push('Потеря напряжения выше заданного предела хотя бы в одном узле.');
+ if(r.totals.ampFail)messages.push('Для одной или нескольких линий не найдено сечение, проходящее по допустимому току.');
+ if(r.totals.breakerFail)messages.push('Номинал защиты не согласован с током нагрузки и допустимым током кабеля.');
+ if(r.totals.nominalFail)messages.push('Для одной или нескольких линий нарушается рост номиналов по расчётной цепочке.');
+ if(!r.flow.converged)messages.push('Расчёт потокораспределения не сошёлся; проверьте топологию и мощности.');
+ if(!messages.length)messages.push('Расчёт выполнен. Токи в кольцевых участках распределены по сопротивлениям линий.');
+ s.className='status '+(r.totals.voltageFail||r.totals.ampFail||r.totals.breakerFail||r.totals.nominalFail||!r.flow.converged?'bad':'ok');s.textContent=messages.join(' ');
+}
+function connectedLayout(){
+ const all=project.lines.slice(),sources=activeSources(),seen={},depth={},queue=[];
+ sources.forEach(function(n){seen[n.id]=true;depth[n.id]=0;queue.push(n.id);});
+ for(let q=0;q<queue.length;q++){const id=queue[q];all.forEach(function(l){let other=null;if(l.from===id)other=l.to;else if(l.to===id)other=l.from;if(other&&!seen[other]){seen[other]=true;depth[other]=depth[id]+1;queue.push(other);}});}
+ project.nodes.forEach(function(n){if(!seen[n.id]){depth[n.id]=Math.max(1,...Object.values(depth))+1;seen[n.id]=true;}});
+ const levels={};project.nodes.forEach(function(n){const d=depth[n.id]||0;(levels[d]||(levels[d]=[])).push(n);});
+ const maxDepth=Math.max.apply(null,Object.keys(levels).map(Number).concat([1])),width=Math.max(650,150+maxDepth*190),height=Math.max(390,project.nodes.length*80);
+ const pos={};Object.keys(levels).forEach(function(k){const arr=levels[k],x=70+Number(k)*190;arr.forEach(function(n,i){pos[n.id]={x:x,y:(i+1)*height/(arr.length+1)};});});
+ return {pos:pos,width:width,height:height,depth:depth};
+}
+function renderDiagram(){
+ const svg=$('diagram'),lay=connectedLayout(),r=lastResult,poses=lay.pos;svg.setAttribute('viewBox','0 0 '+lay.width+' '+lay.height);svg.setAttribute('height',lay.height);
+ let out='';
+ project.lines.forEach(function(l,i){
+  const a=poses[l.from],b=poses[l.to];if(!a||!b)return;const x1=a.x+66,y1=a.y,x2=b.x+66,y2=b.y;
+  let d='M '+x1+' '+y1+' L '+x2+' '+y2;
+  if(Math.abs(x1-x2)<20||Math.abs(y1-y2)<10){const bend=Math.min(x1,x2)-35-(i%3)*15;d='M '+x1+' '+y1+' C '+bend+' '+y1+' '+bend+' '+y2+' '+x2+' '+y2;}
+  const edge=r&&r.flow.edge[l.id],label=l.length+' м'+(edge&&edge.reachable?' · '+fmt(edge.current,1)+' А':'');
+  out+='<path d="'+d+'" class="edge '+(l.closed?'':'open')+' '+(selectedItem===l.id?'selected':'')+'" fill="none" data-line-id="'+xml(l.id)+'"/>';
+  out+='<text x="'+((x1+x2)/2)+'" y="'+((y1+y2)/2-8)+'" text-anchor="middle" class="wire-label" data-line-id="'+xml(l.id)+'">'+xml(label)+'</text>';
+ });
+ project.nodes.forEach(function(n){
+  const p=poses[n.id];if(!p)return;const kW=nodePower(n),name=esc(n.name),type=LABEL[n.type]||n.type;
+  out+='<g data-node-id="'+xml(n.id)+'" style="cursor:pointer"><rect class="node '+(n.type==='tp'?'tp':'')+' '+(selectedItem===n.id?'selected':'')+'" x="'+p.x+'" y="'+(p.y-28)+'" width="132" height="56" rx="11"/>';
+  out+='<text x="'+(p.x+66)+'" y="'+(p.y-5)+'" text-anchor="middle" class="node-name">'+xml(type)+'</text><text x="'+(p.x+66)+'" y="'+(p.y+14)+'" text-anchor="middle" class="node-sub">'+xml(name)+(n.type==='tp'?'':' · '+fmt(kW,1)+' кВт')+'</text></g>';
+ });
+ svg.innerHTML=out;
+ svg.querySelectorAll('[data-line-id]').forEach(function(el){el.addEventListener('click',function(){selectedItem=el.getAttribute('data-line-id');renderDiagram();});});
+ svg.querySelectorAll('[data-node-id]').forEach(function(el){el.addEventListener('click',function(){selectedItem=el.getAttribute('data-node-id');renderDiagram();});});
+}
+function nodeSelectOptions(selected){
+ return project.nodes.map(function(n){return '<option value="'+esc(n.id)+'" '+(n.id===selected?'selected':'')+'>'+esc(n.name)+' · '+esc(LABEL[n.type])+'</option>';}).join('');
+}
+function breakerOptions(selected,auto){
+ return '<option value="auto" '+(auto?'selected':'')+'>Авто</option>'+BREAKERS.map(function(b){return '<option value="'+b+'" '+(!auto&&Number(selected)===b?'selected':'')+'>'+b+' А</option>';}).join('');
+}
+function renderEditors(){
+ $('newNodeParent').innerHTML=nodeSelectOptions(project.nodes[0]&&project.nodes[0].id);
+ $('linkFrom').innerHTML=nodeSelectOptions(project.nodes[0]&&project.nodes[0].id);
+ $('linkTo').innerHTML=nodeSelectOptions(project.nodes[1]&&project.nodes[1].id||project.nodes[0]&&project.nodes[0].id);
+ $('nodeList').innerHTML=project.nodes.map(function(n){
+  const title=LABEL[n.type]||n.type, isTp=n.type==='tp';
+  return '<article class="node-card"><div class="cardhead"><div class="cardtitle">'+esc(n.name)+' <span class="cardtag">'+esc(title)+'</span></div>'+(!isTp?'<button class="btn danger small" data-delete-node="'+esc(n.id)+'">Удалить</button>':'<span class="hint">источник</span>')+'</div><div class="node-grid"><div class="field"><label>Название</label><input data-node="'+esc(n.id)+'" data-field="name" value="'+esc(n.name)+'" '+(isTp?'readonly':'')+'></div>'+(!isTp?'<div class="field"><label>Тип оборудования</label><select data-node="'+esc(n.id)+'" data-field="type"><option value="rp" '+(n.type==='rp'?'selected':'')+'>РП-0,4 кВ</option><option value="nku" '+(n.type==='nku'?'selected':'')+'>НКУ-ЩУ</option><option value="vru" '+(n.type==='vru'?'selected':'')+'>ВРУ</option></select></div><div class="field"><label>Расчёт мощности</label><select data-node="'+esc(n.id)+'" data-field="mode"><option value="direct" '+(n.mode!=='factor'?'selected':'')+'>Одной цифрой</option><option value="factor" '+(n.mode==='factor'?'selected':'')+'>Потребители × Kодн.</option></select></div><div class="field"><label>'+(n.mode==='factor'?'Сумма мощностей потребителей':'Расчётная мощность')+' · кВт</label><input type="number" min="0" step="0.1" data-node="'+esc(n.id)+'" data-field="power" value="'+Number(n.power||0)+'"></div><div class="field"><label>Kодн.</label><input type="number" min="0" max="1" step="0.01" data-node="'+esc(n.id)+'" data-field="ks" value="'+Number(n.ks===undefined ? .8 : n.ks)+'" '+(n.mode==='factor'?'':'disabled')+'></div><div class="field"><label>cos φ</label><input type="number" min="0.5" max="1" step="0.01" data-node="'+esc(n.id)+'" data-field="cos" value="'+Number(n.cos||.9)+'"></div></div></article>';
+ }).join('')||'<div class="empty">Добавьте первый распределительный узел.</div>';
+ $('lineList').innerHTML=project.lines.map(function(l){
+  return '<article class="line-card"><div class="cardhead"><div class="cardtitle">'+esc(lineCaption(l))+'</div><button class="btn danger small" data-delete-line="'+esc(l.id)+'">Удалить линию</button></div><div class="line-grid"><div class="field"><label>От узла</label><select data-line="'+esc(l.id)+'" data-field="from">'+nodeSelectOptions(l.from)+'</select></div><div class="field"><label>До узла</label><select data-line="'+esc(l.id)+'" data-field="to">'+nodeSelectOptions(l.to)+'</select></div><div class="field"><label>Длина, м</label><input type="number" min="1" data-line="'+esc(l.id)+'" data-field="length" value="'+Number(l.length)+'"></div><div class="field"><label>Состояние</label><select data-line="'+esc(l.id)+'" data-field="closed"><option value="true" '+(l.closed?'selected':'')+'>Включена</option><option value="false" '+(!l.closed?'selected':'')+'>Разомкнута</option></select></div><div class="field"><label>Кабель</label><select data-line="'+esc(l.id)+'" data-field="brand"><option value="vvg" '+((l.brand||project.settings.brand)==='vvg'?'selected':'')+'>ВВГ</option><option value="vvng" '+((l.brand||project.settings.brand)==='vvng'?'selected':'')+'>ВВГнг</option><option value="avvg" '+((l.brand||project.settings.brand)==='avvg'?'selected':'')+'>АВВГ</option><option value="avbb" '+((l.brand||project.settings.brand)==='avbb'?'selected':'')+'>АВБбШв</option></select></div><div class="field"><label>Прокладка</label><select data-line="'+esc(l.id)+'" data-field="lay"><option value="soil" '+(l.lay==='soil'?'selected':'')+'>В земле</option><option value="air" '+(l.lay==='air'?'selected':'')+'>На воздухе</option><option value="pipe" '+(l.lay==='pipe'?'selected':'')+'>ПНД-труба</option></select></div><div class="field"><label>Параллельных кабелей</label><select data-line="'+esc(l.id)+'" data-field="parallel">'+[1,2,3,4,5,6].map(function(x){return '<option value="'+x+'" '+(Number(l.parallel||1)===x?'selected':'')+'>'+x+'</option>';}).join('')+'</select></div><div class="field"><label>Сечение</label><select data-line="'+esc(l.id)+'" data-field="sectionMode"><option value="auto" '+(l.mode!=='manual'?'selected':'')+'>Автоподбор</option>'+SECTIONS.map(function(x){return '<option value="'+x+'" '+(l.mode==='manual'&&Number(l.section)===x?'selected':'')+'>'+x+' мм²</option>';}).join('')+'</select></div><div class="field"><label>Ток КЗ в точке линии, кА</label><input type="number" min="0" step="0.1" data-line="'+esc(l.id)+'" data-field="ikz" value="'+esc(l.ikz||'')+'" placeholder="Не задан"></div><div class="field"><label>Отключение КЗ, с</label><input type="number" min="0" step="0.01" data-line="'+esc(l.id)+'" data-field="time" value="'+esc(l.time||'')+'" placeholder="Не задан"></div><div class="field"><label>Номинал защиты, А</label><select data-line="'+esc(l.id)+'" data-field="breaker">'+breakerOptions(l.breaker,l.breakerMode!=='manual')+'</select></div></div><div class="hint" style="margin-top:7px">Для автоматического выбора аппарат берётся из стандартного ряда по расчётному току линии. Номинал не подтверждает селективность срабатывания.</div></article>';
+ }).join('')||'<div class="empty">Добавьте линию от ТП к первому узлу.</div>';
+}
+function setProjectFromFile(data){
+ if(!data||data.schemaVersion!==1||!Array.isArray(data.nodes)||!Array.isArray(data.lines))throw new Error('Файл не похож на проект сети КабельПро.');
+ const fallback=makeDefault();project={schemaVersion:1,name:String(data.name||fallback.name),settings:Object.assign({},fallback.settings,data.settings||{}),nodes:data.nodes.map(function(n){return Object.assign({id:nextId('n'),type:'rp',name:'Узел',mode:'direct',power:0,ks:.8,cos:.9},n);}),lines:data.lines.map(function(l){return Object.assign({id:nextId('l'),from:'n0',to:'n0',length:100,closed:true,parallel:1,brand:null,lay:'soil',mode:'auto',section:10,ikz:'',time:'',breakerMode:'auto',breaker:32},l);})};
+ if(!project.nodes.some(function(n){return n.type==='tp';}))throw new Error('В проекте отсутствует ТП.');
+ selectedItem=null;syncGlobals();renderEditors();calculateNetwork();
+}
+function saveProject(){
+ captureGlobals();const content=JSON.stringify(project,null,2),blob=new Blob([content],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=(project.name||'Сеть 0,4 кВ').replace(/[\\/:*?"<>|]+/g,'_')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+function reportHtml(){
+ calculateNetwork();const r=lastResult,svg=$('diagram').outerHTML,rows=r.rows.map(function(x){const e=x.edge;return '<tr><td>'+esc(lineCaption(x.line))+'</td><td>'+fmt(e.current,2)+'</td><td>'+x.section+'</td><td>'+fmt(x.iz,1)+'</td><td>'+fmt(e.du,3)+'</td><td>'+fmt(e.loss,3)+'</td><td>'+x.breaker+'</td><td>'+esc(x.kz==='none'?'Проверка не производилась':x.kz==='ok'?'Проходит':x.kz==='fail'?'Не проходит':'Укажите время отключения')+'</td></tr>';}).join('');
+ return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Расчёт сети 0,4 кВ</title><style>body{font:12px Arial,sans-serif;color:#18151f;margin:24px}h1{font-size:21px}h2{font-size:15px;margin-top:24px}.diagram{width:100%;height:auto}.node{fill:#f5f2fb}.node.tp{fill:#fff2c2}.diagram text{fill:#111}.wire-label,.node-sub{fill:#333}.edge{stroke:#777}.edge.open{stroke-dasharray:7 5}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #999;padding:5px;text-align:right}th{background:#eee}td:first-child,th:first-child{text-align:left}.note{margin:14px 0;padding:9px;border:1px solid #ad8b3a;background:#fff8df}</style></head><body><h1>Расчёт сети 0,4 кВ</h1><p>'+esc(project.name)+' · '+new Date().toLocaleDateString('ru-RU')+' · U = '+project.settings.voltage+' В</p>'+svg+'<h2>Итоговые параметры</h2><p>Мощность: '+fmt(r.totals.load,2)+' кВт; потери: '+fmt(r.totals.loss,3)+' кВт ('+(r.totals.load?fmt(r.totals.loss/r.totals.load*100,2):'0.00')+'%); минимальное напряжение: '+fmt(r.totals.minV,1)+' В.</p><table><thead><tr><th>Линия</th><th>I, А</th><th>S, мм²</th><th>Iдоп, А</th><th>ΔU, %</th><th>ΔP, кВт</th><th>Защита, А</th><th>КЗ</th></tr></thead><tbody>'+rows+'</tbody></table><div class="note">Защита подобрана по номинальному току. Селективность срабатывания по характеристикам аппаратов не проверялась.</div></body></html>';
+}
+function addLine(from,to,length,closed){
+ if(from===to)throw new Error('Нельзя соединить узел сам с собой.');
+ if(project.lines.some(function(l){return (l.from===from&&l.to===to)||(l.from===to&&l.to===from);}))throw new Error('Линия между этими узлами уже есть.');
+ project.lines.push({id:nextId('l'),from:from,to:to,length:Number(length),closed:!!closed,parallel:1,brand:project.settings.brand,lay:project.settings.lay,mode:'auto',section:10,ikz:'',time:'',breakerMode:'auto',breaker:32});
+}
+function refresh(){
+ renderEditors();calculateNetwork();
+}
+function setNodeModeForm(){
+ const factor=$('newNodeLoadMode').value==='factor';$('newNodeKField').classList.toggle('hide',!factor);$('newNodePowerField').querySelector('label').textContent=factor?'Сумма мощностей потребителей':'Расчётная мощность';
+}
+$('newNodeLoadMode').addEventListener('change',setNodeModeForm);
+$('addNode').addEventListener('click',function(){
+ try{captureGlobals();const type=$('newNodeType').value,parent=$('newNodeParent').value,name=$('newNodeName').value.trim()||LABEL[type]+'-'+project.nodes.filter(function(n){return n.type===type;}).length,node={id:nextId('n'),type:type,name:name,mode:$('newNodeLoadMode').value,power:Number($('newNodePower').value||0),ks:Number($('newNodeK').value||.8),cos:Number($('newNodeCos').value||.9)};
+ project.nodes.push(node);addLine(parent,node.id,Number($('newNodeLength').value||100),true);$('newNodeName').value='';$('newNodePower').value='0';refresh();}catch(e){alert(e.message);}
+});
+$('addLink').addEventListener('click',function(){try{captureGlobals();addLine($('linkFrom').value,$('linkTo').value,Number($('linkLength').value),$('linkClosed').value==='true');refresh();}catch(e){alert(e.message);}});
+$('recalculate').addEventListener('click',refresh);
+$('projectName').addEventListener('input',function(){project.name=$('projectName').value;});
+['voltage','limit','brand','ampSource','lay','spacing','loaded'].forEach(function(id){$(id).addEventListener('change',function(){captureGlobals();refresh();});});
+document.addEventListener('change',function(e){
+ const t=e.target;if(t.dataset.node){const n=project.nodes.find(function(x){return x.id===t.dataset.node;});if(!n)return;const f=t.dataset.field;n[f]=f==='power'||f==='ks'||f==='cos'?Number(t.value):t.value;refresh();return;}
+ if(t.dataset.line){const l=project.lines.find(function(x){return x.id===t.dataset.line;});if(!l)return;const f=t.dataset.field;
+  if((f==='from'&&t.value===l.to)||(f==='to'&&t.value===l.from)){alert('Линия должна соединять два разных узла.');refresh();return;}
+  if(f==='from'||f==='to'){const a=f==='from'?t.value:l.from,b=f==='to'?t.value:l.to;if(project.lines.some(function(x){return x.id!==l.id&&((x.from===a&&x.to===b)||(x.from===b&&x.to===a));})){alert('Между этими узлами уже есть линия.');refresh();return;}}
+  if(f==='closed')l.closed=t.value==='true';else if(f==='sectionMode'){l.mode=t.value==='auto'?'auto':'manual';if(l.mode==='manual')l.section=Number(t.value);}else if(f==='breaker'){l.breakerMode=t.value==='auto'?'auto':'manual';if(l.breakerMode==='manual')l.breaker=Number(t.value);}else if(f==='length'||f==='parallel')l[f]=Number(t.value);else l[f]=t.value;
+  refresh();return;
+ }
+});
+document.addEventListener('click',function(e){
+ const delNode=e.target.closest('[data-delete-node]');if(delNode){const id=delNode.dataset.deleteNode;project.nodes=project.nodes.filter(function(n){return n.id!==id;});project.lines=project.lines.filter(function(l){return l.from!==id&&l.to!==id;});refresh();return;}
+ const delLine=e.target.closest('[data-delete-line]');if(delLine){const id=delLine.dataset.deleteLine;project.lines=project.lines.filter(function(l){return l.id!==id;});refresh();}
+});
+$('saveProject').addEventListener('click',saveProject);
+$('loadProject').addEventListener('click',function(){$('projectFile').click();});
+$('projectFile').addEventListener('change',function(e){const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=function(){try{setProjectFromFile(JSON.parse(reader.result));}catch(err){alert(err.message);}};reader.readAsText(file);e.target.value='';});
+$('newProject').addEventListener('click',function(){if(!confirm('Создать новый проект? Текущие несохранённые данные будут удалены.'))return;project=makeDefault();selectedItem=null;syncGlobals();renderEditors();calculateNetwork();});
+$('pdfReport').addEventListener('click',function(){try{const w=window.open('','_blank');if(!w)throw new Error('Разрешите всплывающие окна для формирования PDF.');w.document.open();w.document.write(reportHtml());w.document.close();w.onload=function(){w.focus();setTimeout(function(){w.print();},250);};}catch(e){alert(e.message);}});
+syncGlobals();setNodeModeForm();renderEditors();calculateNetwork();
+})();
+</script>
+</body>
+</html>
+
+
