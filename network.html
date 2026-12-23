@@ -216,8 +216,17 @@ function nextSection(section,line,current){
  const start=SECTIONS.indexOf(Number(section));for(let i=Math.max(0,start+1);i<SECTIONS.length;i++){if(getAmpacity(SECTIONS[i],line)>=current)return SECTIONS[i];}return null;
 }
 function minSectionForCurrent(line,current){
- for(let i=0;i<SECTIONS.length;i++){if(getAmpacity(SECTIONS[i],line)>=current)return SECTIONS[i];}return SECTIONS[SECTIONS.length-1];
+ for(let i=0;i<SECTIONS.length;i++){const iz=getAmpacity(SECTIONS[i],line);if(iz!==null&&iz>=current)return SECTIONS[i];}return SECTIONS[SECTIONS.length-1];
 }
+function shortCircuitMinimum(line){
+ const ikz=Number(line.ikz||0),time=Number(line.time||0);if(ikz<=0||time<=0)return null;
+ const k=cableMat(line)==='Cu'?115:76,parallel=Math.max(1,Number(line.parallel||1));return ikz*1000*Math.sqrt(time)/(k*parallel);
+}
+function minSectionForShortCircuit(line){
+ const minimum=shortCircuitMinimum(line);if(minimum===null)return null;
+ for(let i=0;i<SECTIONS.length;i++){if(SECTIONS[i]>=minimum)return SECTIONS[i];}return SECTIONS[SECTIONS.length-1];
+}
+function largerSection(a,b){return SECTIONS.indexOf(Number(a))>=SECTIONS.indexOf(Number(b))?Number(a):Number(b);}
 function voltageScore(flow){
  const limit=Number(project.settings.limit),nom=Number(project.settings.voltage);let score=0,unreachable=0;
  project.nodes.forEach(function(n){if(n.type==='tp')return;const u=flow.nodeVoltage[n.id];if(u===null||u===undefined){unreachable++;return;}const drop=(nom-u)/nom*100;score+=Math.max(0,drop-limit)*Math.max(0,drop-limit);});
@@ -226,13 +235,13 @@ function voltageScore(flow){
 function calculateNetwork(){
  captureGlobals();
  let sections={};
- project.lines.forEach(function(l){sections[l.id]=l.mode==='manual'?Number(l.section):minSectionForCurrent(l,0);});
+ project.lines.forEach(function(l){const base=minSectionForCurrent(l,0),kz=minSectionForShortCircuit(l);sections[l.id]=l.mode==='manual'?Number(l.section):(kz===null?base:largerSection(base,kz));});
  let flow=null;
  for(let pass=0;pass<70;pass++){
   flow=solveFlow(sections);let changed=false;
   project.lines.forEach(function(l){
    if(!l.closed||!flow.edge[l.id].reachable||l.mode==='manual')return;
-   const desired=minSectionForCurrent(l,flow.edge[l.id].current);
+   const base=minSectionForCurrent(l,flow.edge[l.id].current),kz=minSectionForShortCircuit(l),desired=kz===null?base:largerSection(base,kz);
    if(desired>sections[l.id]){sections[l.id]=desired;changed=true;}
   });
   if(changed)continue;
@@ -247,12 +256,12 @@ function calculateNetwork(){
   if(!best)break;sections[best.id]=best.section;
  }
  flow=solveFlow(sections);
- const totals={load:0,loss:0,minV:Number(project.settings.voltage),voltageFail:false,ampFail:false,breakerFail:false,anyReachable:false};
- project.nodes.forEach(function(n){if(n.type!=='tp')totals.load+=nodePower(n);const u=flow.nodeVoltage[n.id];if(u!==null&&u!==undefined){totals.anyReachable=true;if(u<totals.minV)totals.minV=u;if(n.type!=='tp'&&(Number(project.settings.voltage)-u)/Number(project.settings.voltage)*100>Number(project.settings.limit)+1e-6)totals.voltageFail=true;}});
+ const totals={load:0,loss:0,minV:Number(project.settings.voltage),voltageFail:false,ampFail:false,breakerFail:false,unreachable:0,anyReachable:false};
+ project.nodes.forEach(function(n){if(n.type!=='tp')totals.load+=nodePower(n);const u=flow.nodeVoltage[n.id];if(u!==null&&u!==undefined){totals.anyReachable=true;if(u<totals.minV)totals.minV=u;if(n.type!=='tp'&&(Number(project.settings.voltage)-u)/Number(project.settings.voltage)*100>Number(project.settings.limit)+1e-6)totals.voltageFail=true;}else if(n.type!=='tp')totals.unreachable++;});
  const rows=project.lines.map(function(l){
-  const e=flow.edge[l.id],section=sections[l.id]||Number(l.section)||10,iz=getAmpacity(section,l),ampOk=!e.reachable||e.current<=iz+1e-6;
+  const e=flow.edge[l.id],section=sections[l.id]||Number(l.section)||10,iz=getAmpacity(section,l),ampOk=!e.reachable||(iz!==null&&e.current<=iz+1e-6);
   if(e.reachable){totals.loss+=e.loss;if(!ampOk)totals.ampFail=true;}
-  const ikz=Number(l.ikz||0),time=Number(l.time||0),mat=cableMat(l),k=mat==='Cu'?115:76,parallel=Math.max(1,Number(l.parallel||1)),minimum=ikz>0&&time>0?ikz*1000*Math.sqrt(time)/(k*parallel):null,kz=minimum===null?(ikz>0?'time':'none'):section>=minimum?'ok':'fail';
+  const ikz=Number(l.ikz||0),time=Number(l.time||0),minimum=shortCircuitMinimum(l),kz=minimum===null?(ikz>0?'time':'none'):section>=minimum?'ok':'fail';
   const breaker=e.reachable?Number(l.breakerMode==='manual'?l.breaker:Number(BREAKERS.find(function(x){return x>=e.current;})||4000)):null;
   const breakerOk=e.reachable?breaker>=e.current&&breaker<=iz:null;
   if(breakerOk===false)totals.breakerFail=true;
@@ -291,13 +300,14 @@ function renderResults(){
  }).join('');
  const s=$('networkStatus');if(!project.lines.length){s.className='status pending';s.textContent='Добавьте первый распределительный узел и линию от ТП.';return;}let messages=[];
  if(!r.totals.anyReachable)messages.push('Ни один узел не подключён к ТП закрытой цепью.');
+ if(r.totals.unreachable)messages.push(r.totals.unreachable+' узл. не запитано от ТП: проверьте разомкнутые линии.');
  if(r.totals.voltageFail)messages.push('Потеря напряжения выше заданного предела хотя бы в одном узле.');
  if(r.totals.ampFail)messages.push('Для одной или нескольких линий не найдено сечение, проходящее по допустимому току.');
  if(r.totals.breakerFail)messages.push('Номинал защиты не согласован с током нагрузки и допустимым током кабеля.');
  if(r.totals.nominalFail)messages.push('Для одной или нескольких линий нарушается рост номиналов по расчётной цепочке.');
  if(!r.flow.converged)messages.push('Расчёт потокораспределения не сошёлся; проверьте топологию и мощности.');
  if(!messages.length)messages.push('Расчёт выполнен. Токи в кольцевых участках распределены по сопротивлениям линий.');
- s.className='status '+(r.totals.voltageFail||r.totals.ampFail||r.totals.breakerFail||r.totals.nominalFail||!r.flow.converged?'bad':'ok');s.textContent=messages.join(' ');
+ s.className='status '+(r.totals.voltageFail||r.totals.ampFail||r.totals.breakerFail||r.totals.nominalFail||r.totals.unreachable||!r.flow.converged?'bad':'ok');s.textContent=messages.join(' ');
 }
 function connectedLayout(){
  const all=project.lines.slice(),sources=activeSources(),seen={},depth={},queue=[];
