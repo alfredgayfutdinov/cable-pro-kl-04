@@ -136,16 +136,17 @@ function captureGlobals(){
 }
 function cableMat(line){return MATERIAL[line.brand||project.settings.brand]||'Al';}
 function getAmpacity(section,line){
- const brand=line.brand||project.settings.brand,mat=cableMat(line),lay=line.lay||project.settings.lay,index=SECTIONS.indexOf(Number(section)),side=lay==='air'?'air':'soil';
+ const brand=line.brand||project.settings.brand,mat=cableMat(line),lay=line.lay||project.settings.lay,index=SECTIONS.indexOf(Number(section)),side=lay==='air'?'air':'soil',n=Math.max(1,Number(line.parallel||1));
+ if(lay==='air'&&n>1)return null;
  let base=null;
  if(brand==='avbb'&&project.settings.ampSource==='manufacturer')base=AVBB[Number(section)]?AVBB[Number(section)][side]:null;
  else if(brand==='avbb'&&project.settings.ampSource==='gost')base=index<0?null:GOSTAL[side][index];
  else base=index<0?null:AMP[mat][side][index];
- if(base===null)return null;
- const n=Math.max(1,Number(line.parallel||1)),loaded=Number(project.settings.loaded),k4=loaded===4 ? .93 : 1;
+ if(!Number.isFinite(base))return null;
+ const loaded=Number(project.settings.loaded),k4=loaded===4 ? .93 : 1;
  let kg=1;
  if((lay==='soil'||lay==='pipe')&&n>1){const row=GROUP[Number(project.settings.spacing)]||GROUP[100];kg=row[n-1]||null;}
- const kp=lay==='pipe'&&Number(line.length)>10 ? .88 : 1;
+ const kp=lay==='pipe'&&Number(line.pipeLength||0)>10 ? .88 : 1;
  return kg===null?null:base*k4*kg*kp*n;
 }
 function cableValues(section,line){
@@ -256,14 +257,14 @@ function calculateNetwork(){
   if(!best)break;sections[best.id]=best.section;
  }
  flow=solveFlow(sections);
- const totals={load:0,loss:0,minV:Number(project.settings.voltage),voltageFail:false,ampFail:false,breakerFail:false,unreachable:0,anyReachable:false};
+ const totals={load:0,loss:0,minV:Number(project.settings.voltage),voltageFail:false,ampFail:false,ampUnknown:false,breakerFail:false,unreachable:0,anyReachable:false};
  project.nodes.forEach(function(n){if(n.type!=='tp')totals.load+=nodePower(n);const u=flow.nodeVoltage[n.id];if(u!==null&&u!==undefined){totals.anyReachable=true;if(u<totals.minV)totals.minV=u;if(n.type!=='tp'&&(Number(project.settings.voltage)-u)/Number(project.settings.voltage)*100>Number(project.settings.limit)+1e-6)totals.voltageFail=true;}else if(n.type!=='tp')totals.unreachable++;});
  const rows=project.lines.map(function(l){
-  const e=flow.edge[l.id],section=sections[l.id]||Number(l.section)||10,iz=getAmpacity(section,l),ampOk=!e.reachable||(iz!==null&&e.current<=iz+1e-6);
-  if(e.reachable){totals.loss+=e.loss;if(!ampOk)totals.ampFail=true;}
+  const e=flow.edge[l.id],section=sections[l.id]||Number(l.section)||10,iz=getAmpacity(section,l),ampOk=!e.reachable?null:iz===null?null:e.current<=iz+1e-6;
+  if(e.reachable){totals.loss+=e.loss;if(ampOk===false)totals.ampFail=true;if(ampOk===null)totals.ampUnknown=true;}
   const ikz=Number(l.ikz||0),time=Number(l.time||0),minimum=shortCircuitMinimum(l),kz=minimum===null?(ikz>0?'time':'none'):section>=minimum?'ok':'fail';
   const breaker=e.reachable?Number(l.breakerMode==='manual'?l.breaker:Number(BREAKERS.find(function(x){return x>=e.current;})||4000)):null;
-  const breakerOk=e.reachable?breaker>=e.current&&breaker<=iz:null;
+  const breakerOk=e.reachable&&iz!==null?breaker>=e.current&&breaker<=iz:null;
   if(breakerOk===false)totals.breakerFail=true;
   return {line:l,edge:e,section:section,iz:iz,ampOk:ampOk,minimum:minimum,kz:kz,breaker:breaker,breakerOk:breakerOk};
  });
@@ -303,11 +304,12 @@ function renderResults(){
  if(r.totals.unreachable)messages.push(r.totals.unreachable+' узл. не запитано от ТП: проверьте разомкнутые линии.');
  if(r.totals.voltageFail)messages.push('Потеря напряжения выше заданного предела хотя бы в одном узле.');
  if(r.totals.ampFail)messages.push('Для одной или нескольких линий не найдено сечение, проходящее по допустимому току.');
+ if(r.totals.ampUnknown)messages.push('Для одной или нескольких линий нет подтверждённого допустимого тока при выбранном способе прокладки.');
  if(r.totals.breakerFail)messages.push('Номинал защиты не согласован с током нагрузки и допустимым током кабеля.');
  if(r.totals.nominalFail)messages.push('Для одной или нескольких линий нарушается рост номиналов по расчётной цепочке.');
  if(!r.flow.converged)messages.push('Расчёт потокораспределения не сошёлся; проверьте топологию и мощности.');
  if(!messages.length)messages.push('Расчёт выполнен. Токи в кольцевых участках распределены по сопротивлениям линий.');
- s.className='status '+(r.totals.voltageFail||r.totals.ampFail||r.totals.breakerFail||r.totals.nominalFail||r.totals.unreachable||!r.flow.converged?'bad':'ok');s.textContent=messages.join(' ');
+ s.className='status '+(r.totals.voltageFail||r.totals.ampFail||r.totals.breakerFail||r.totals.nominalFail||r.totals.unreachable||!r.flow.converged?'bad':r.totals.ampUnknown?'pending':'ok');s.textContent=messages.join(' ');
 }
 function connectedLayout(){
  const all=project.lines.slice(),sources=activeSources(),seen={},depth={},queue=[];
@@ -354,12 +356,12 @@ function renderEditors(){
   return '<article class="node-card"><div class="cardhead"><div class="cardtitle">'+esc(n.name)+' <span class="cardtag">'+esc(title)+'</span></div>'+(!isTp?'<button class="btn danger small" data-delete-node="'+esc(n.id)+'">Удалить</button>':'<span class="hint">источник</span>')+'</div><div class="node-grid"><div class="field"><label>Название</label><input data-node="'+esc(n.id)+'" data-field="name" value="'+esc(n.name)+'" '+(isTp?'readonly':'')+'></div>'+(!isTp?'<div class="field"><label>Тип оборудования</label><select data-node="'+esc(n.id)+'" data-field="type"><option value="rp" '+(n.type==='rp'?'selected':'')+'>РП-0,4 кВ</option><option value="nku" '+(n.type==='nku'?'selected':'')+'>НКУ-ЩУ</option><option value="vru" '+(n.type==='vru'?'selected':'')+'>ВРУ</option></select></div><div class="field"><label>Расчёт мощности</label><select data-node="'+esc(n.id)+'" data-field="mode"><option value="direct" '+(n.mode!=='factor'?'selected':'')+'>Одной цифрой</option><option value="factor" '+(n.mode==='factor'?'selected':'')+'>Потребители × Kодн.</option></select></div><div class="field"><label>'+(n.mode==='factor'?'Сумма мощностей потребителей':'Расчётная мощность')+' · кВт</label><input type="number" min="0" step="0.1" data-node="'+esc(n.id)+'" data-field="power" value="'+Number(n.power||0)+'"></div><div class="field"><label>Kодн.</label><input type="number" min="0" max="1" step="0.01" data-node="'+esc(n.id)+'" data-field="ks" value="'+Number(n.ks===undefined ? .8 : n.ks)+'" '+(n.mode==='factor'?'':'disabled')+'></div><div class="field"><label>cos φ</label><input type="number" min="0.5" max="1" step="0.01" data-node="'+esc(n.id)+'" data-field="cos" value="'+Number(n.cos||.9)+'"></div></div></article>';
  }).join('')||'<div class="empty">Добавьте первый распределительный узел.</div>';
  $('lineList').innerHTML=project.lines.map(function(l){
-  return '<article class="line-card"><div class="cardhead"><div class="cardtitle">'+esc(lineCaption(l))+'</div><button class="btn danger small" data-delete-line="'+esc(l.id)+'">Удалить линию</button></div><div class="line-grid"><div class="field"><label>От узла</label><select data-line="'+esc(l.id)+'" data-field="from">'+nodeSelectOptions(l.from)+'</select></div><div class="field"><label>До узла</label><select data-line="'+esc(l.id)+'" data-field="to">'+nodeSelectOptions(l.to)+'</select></div><div class="field"><label>Длина, м</label><input type="number" min="1" data-line="'+esc(l.id)+'" data-field="length" value="'+Number(l.length)+'"></div><div class="field"><label>Состояние</label><select data-line="'+esc(l.id)+'" data-field="closed"><option value="true" '+(l.closed?'selected':'')+'>Включена</option><option value="false" '+(!l.closed?'selected':'')+'>Разомкнута</option></select></div><div class="field"><label>Кабель</label><select data-line="'+esc(l.id)+'" data-field="brand"><option value="vvg" '+((l.brand||project.settings.brand)==='vvg'?'selected':'')+'>ВВГ</option><option value="vvng" '+((l.brand||project.settings.brand)==='vvng'?'selected':'')+'>ВВГнг</option><option value="avvg" '+((l.brand||project.settings.brand)==='avvg'?'selected':'')+'>АВВГ</option><option value="avbb" '+((l.brand||project.settings.brand)==='avbb'?'selected':'')+'>АВБбШв</option></select></div><div class="field"><label>Прокладка</label><select data-line="'+esc(l.id)+'" data-field="lay"><option value="soil" '+(l.lay==='soil'?'selected':'')+'>В земле</option><option value="air" '+(l.lay==='air'?'selected':'')+'>На воздухе</option><option value="pipe" '+(l.lay==='pipe'?'selected':'')+'>ПНД-труба</option></select></div><div class="field"><label>Параллельных кабелей</label><select data-line="'+esc(l.id)+'" data-field="parallel">'+[1,2,3,4,5,6].map(function(x){return '<option value="'+x+'" '+(Number(l.parallel||1)===x?'selected':'')+'>'+x+'</option>';}).join('')+'</select></div><div class="field"><label>Сечение</label><select data-line="'+esc(l.id)+'" data-field="sectionMode"><option value="auto" '+(l.mode!=='manual'?'selected':'')+'>Автоподбор</option>'+SECTIONS.map(function(x){return '<option value="'+x+'" '+(l.mode==='manual'&&Number(l.section)===x?'selected':'')+'>'+x+' мм²</option>';}).join('')+'</select></div><div class="field"><label>Ток КЗ в точке линии, кА</label><input type="number" min="0" step="0.1" data-line="'+esc(l.id)+'" data-field="ikz" value="'+esc(l.ikz||'')+'" placeholder="Не задан"></div><div class="field"><label>Отключение КЗ, с</label><input type="number" min="0" step="0.01" data-line="'+esc(l.id)+'" data-field="time" value="'+esc(l.time||'')+'" placeholder="Не задан"></div><div class="field"><label>Номинал защиты, А</label><select data-line="'+esc(l.id)+'" data-field="breaker">'+breakerOptions(l.breaker,l.breakerMode!=='manual')+'</select></div></div><div class="hint" style="margin-top:7px">Для автоматического выбора аппарат берётся из стандартного ряда по расчётному току линии. Номинал не подтверждает селективность срабатывания.</div></article>';
+  return '<article class="line-card"><div class="cardhead"><div class="cardtitle">'+esc(lineCaption(l))+'</div><button class="btn danger small" data-delete-line="'+esc(l.id)+'">Удалить линию</button></div><div class="line-grid"><div class="field"><label>От узла</label><select data-line="'+esc(l.id)+'" data-field="from">'+nodeSelectOptions(l.from)+'</select></div><div class="field"><label>До узла</label><select data-line="'+esc(l.id)+'" data-field="to">'+nodeSelectOptions(l.to)+'</select></div><div class="field"><label>Длина, м</label><input type="number" min="1" data-line="'+esc(l.id)+'" data-field="length" value="'+Number(l.length)+'"></div><div class="field"><label>Состояние</label><select data-line="'+esc(l.id)+'" data-field="closed"><option value="true" '+(l.closed?'selected':'')+'>Включена</option><option value="false" '+(!l.closed?'selected':'')+'>Разомкнута</option></select></div><div class="field"><label>Кабель</label><select data-line="'+esc(l.id)+'" data-field="brand"><option value="vvg" '+((l.brand||project.settings.brand)==='vvg'?'selected':'')+'>ВВГ</option><option value="vvng" '+((l.brand||project.settings.brand)==='vvng'?'selected':'')+'>ВВГнг</option><option value="avvg" '+((l.brand||project.settings.brand)==='avvg'?'selected':'')+'>АВВГ</option><option value="avbb" '+((l.brand||project.settings.brand)==='avbb'?'selected':'')+'>АВБбШв</option></select></div><div class="field"><label>Прокладка</label><select data-line="'+esc(l.id)+'" data-field="lay"><option value="soil" '+(l.lay==='soil'?'selected':'')+'>В земле</option><option value="air" '+(l.lay==='air'?'selected':'')+'>На воздухе</option><option value="pipe" '+(l.lay==='pipe'?'selected':'')+'>ПНД-труба</option></select></div><div class="field"><label>Длина в трубе, м</label><input type="number" min="0" data-line="'+esc(l.id)+'" data-field="pipeLength" value="'+Number(l.pipeLength||0)+'"></div><div class="field"><label>Параллельных кабелей</label><select data-line="'+esc(l.id)+'" data-field="parallel">'+[1,2,3,4,5,6].map(function(x){return '<option value="'+x+'" '+(Number(l.parallel||1)===x?'selected':'')+'>'+x+'</option>';}).join('')+'</select></div><div class="field"><label>Сечение</label><select data-line="'+esc(l.id)+'" data-field="sectionMode"><option value="auto" '+(l.mode!=='manual'?'selected':'')+'>Автоподбор</option>'+SECTIONS.map(function(x){return '<option value="'+x+'" '+(l.mode==='manual'&&Number(l.section)===x?'selected':'')+'>'+x+' мм²</option>';}).join('')+'</select></div><div class="field"><label>Ток КЗ в точке линии, кА</label><input type="number" min="0" step="0.1" data-line="'+esc(l.id)+'" data-field="ikz" value="'+esc(l.ikz||'')+'" placeholder="Не задан"></div><div class="field"><label>Отключение КЗ, с</label><input type="number" min="0" step="0.01" data-line="'+esc(l.id)+'" data-field="time" value="'+esc(l.time||'')+'" placeholder="Не задан"></div><div class="field"><label>Номинал защиты, А</label><select data-line="'+esc(l.id)+'" data-field="breaker">'+breakerOptions(l.breaker,l.breakerMode!=='manual')+'</select></div></div><div class="hint" style="margin-top:7px">Для автоматического выбора аппарат берётся из стандартного ряда по расчётному току линии. Номинал не подтверждает селективность срабатывания.</div></article>';
  }).join('')||'<div class="empty">Добавьте линию от ТП к первому узлу.</div>';
 }
 function setProjectFromFile(data){
  if(!data||data.schemaVersion!==1||!Array.isArray(data.nodes)||!Array.isArray(data.lines))throw new Error('Файл не похож на проект сети КабельПро.');
- const fallback=makeDefault();project={schemaVersion:1,name:String(data.name||fallback.name),settings:Object.assign({},fallback.settings,data.settings||{}),nodes:data.nodes.map(function(n){return Object.assign({id:nextId('n'),type:'rp',name:'Узел',mode:'direct',power:0,ks:.8,cos:.9},n);}),lines:data.lines.map(function(l){return Object.assign({id:nextId('l'),from:'n0',to:'n0',length:100,closed:true,parallel:1,brand:null,lay:'soil',mode:'auto',section:10,ikz:'',time:'',breakerMode:'auto',breaker:32},l);})};
+ const fallback=makeDefault();project={schemaVersion:1,name:String(data.name||fallback.name),settings:Object.assign({},fallback.settings,data.settings||{}),nodes:data.nodes.map(function(n){return Object.assign({id:nextId('n'),type:'rp',name:'Узел',mode:'direct',power:0,ks:.8,cos:.9},n);}),lines:data.lines.map(function(l){return Object.assign({id:nextId('l'),from:'n0',to:'n0',length:100,pipeLength:0,closed:true,parallel:1,brand:null,lay:'soil',mode:'auto',section:10,ikz:'',time:'',breakerMode:'auto',breaker:32},l);})};
  if(!project.nodes.some(function(n){return n.type==='tp';}))throw new Error('В проекте отсутствует ТП.');
  selectedItem=null;syncGlobals();renderEditors();calculateNetwork();
 }
@@ -374,7 +376,7 @@ function reportHtml(){
 function addLine(from,to,length,closed){
  if(from===to)throw new Error('Нельзя соединить узел сам с собой.');
  if(project.lines.some(function(l){return (l.from===from&&l.to===to)||(l.from===to&&l.to===from);}))throw new Error('Линия между этими узлами уже есть.');
- project.lines.push({id:nextId('l'),from:from,to:to,length:Number(length),closed:!!closed,parallel:1,brand:project.settings.brand,lay:project.settings.lay,mode:'auto',section:10,ikz:'',time:'',breakerMode:'auto',breaker:32});
+ project.lines.push({id:nextId('l'),from:from,to:to,length:Number(length),pipeLength:0,closed:!!closed,parallel:1,brand:project.settings.brand,lay:project.settings.lay,mode:'auto',section:10,ikz:'',time:'',breakerMode:'auto',breaker:32});
 }
 function refresh(){
  renderEditors();calculateNetwork();
@@ -396,7 +398,7 @@ document.addEventListener('change',function(e){
  if(t.dataset.line){const l=project.lines.find(function(x){return x.id===t.dataset.line;});if(!l)return;const f=t.dataset.field;
   if((f==='from'&&t.value===l.to)||(f==='to'&&t.value===l.from)){alert('Линия должна соединять два разных узла.');refresh();return;}
   if(f==='from'||f==='to'){const a=f==='from'?t.value:l.from,b=f==='to'?t.value:l.to;if(project.lines.some(function(x){return x.id!==l.id&&((x.from===a&&x.to===b)||(x.from===b&&x.to===a));})){alert('Между этими узлами уже есть линия.');refresh();return;}}
-  if(f==='closed')l.closed=t.value==='true';else if(f==='sectionMode'){l.mode=t.value==='auto'?'auto':'manual';if(l.mode==='manual')l.section=Number(t.value);}else if(f==='breaker'){l.breakerMode=t.value==='auto'?'auto':'manual';if(l.breakerMode==='manual')l.breaker=Number(t.value);}else if(f==='length'||f==='parallel')l[f]=Number(t.value);else l[f]=t.value;
+  if(f==='closed')l.closed=t.value==='true';else if(f==='sectionMode'){l.mode=t.value==='auto'?'auto':'manual';if(l.mode==='manual')l.section=Number(t.value);}else if(f==='breaker'){l.breakerMode=t.value==='auto'?'auto':'manual';if(l.breakerMode==='manual')l.breaker=Number(t.value);}else if(f==='length'||f==='parallel'||f==='pipeLength')l[f]=Number(t.value);else l[f]=t.value;
   refresh();return;
  }
 });
